@@ -145,9 +145,13 @@ class JinkoujueResultActivity : AppCompatActivity() {
             val cnNum = arrayOf("〇","一","二","三","四","五","六","七","八","九")
             val ycn = lun.year.toString().map { ch -> cnNum[ch.toString().toInt()] }.joinToString("")
             val mcn = arrayOf("正","二","三","四","五","六","七","八","九","十","冬","腊")
-            val dcn = when (lun.day) { 10->"初十";20->"二十";30->"三十" else ->
-                arrayOf("","初","十","廿","三")[(if (lun.day > 20) (if (lun.day == 30) 2 else lun.day / 10) else lun.day / 10)] +
-                (if (lun.day % 10 == 0) "" else cnNum[lun.day % 10]) }
+            val d = lun.day
+            val dcn = when {
+                d == 10 -> "初十"; d == 20 -> "二十"; d == 30 -> "三十"
+                d < 10 -> "初" + cnNum[d]
+                d < 20 -> "十" + cnNum[d - 10]
+                else -> "廿" + cnNum[d - 20]
+            }
             addView(tv("${leap}${ycn}年${mcn[(lun.month - 1 + 12) % 12]}月${dcn}", INK, 14))
             val t = tv(lun.hourZhi + "时", WX_RED, 14)
             t.setPadding(dp(8), 0, 0, 0)

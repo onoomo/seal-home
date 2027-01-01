@@ -108,11 +108,11 @@ object Jinkoujue {
 
         // ---- 旬 / 空亡 / 四大空亡 ----
         val dayIdxInJiazi = ((dayIdx % 60) + 60) % 60
-        val xunStart = dayIdxInJiazi - dayIdxInJiazi % 12
+        val xunStart = dayIdxInJiazi - dayIdxInJiazi % 10
         val riXun = gz(xunStart)
         val kong = ZHI[(xunStart % 12 + 10) % 12] + ZHI[(xunStart % 12 + 11) % 12]
         val yearIdxInJiazi = (((yearNum - 4) % 60) + 60) % 60
-        val yXunStart = yearIdxInJiazi - yearIdxInJiazi % 12
+        val yXunStart = yearIdxInJiazi - yearIdxInJiazi % 10
         val yearXunKong = ZHI[(yXunStart % 12 + 10) % 12] + ZHI[(yXunStart % 12 + 11) % 12]
         val seen = mutableSetOf<String>()
         for (i in 0..9) nayin(gz(xunStart + i))?.let { seen.add(it.takeLast(1)) }
