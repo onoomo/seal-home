@@ -23,23 +23,29 @@ class MainActivity : AppCompatActivity() {
         Seal("金", "金口诀")
     )
 
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val holderIds = intArrayOf(R.id.seal1, R.id.seal2, R.id.seal3, R.id.seal4, R.id.seal5)
-        for (i in holderIds.indices) {
-            val holder = findViewById<LinearLayout>(holderIds[i])
-            val s = seals[i]
-            holder.findViewById<TextView>(R.id.tvTerm).text = s.term
-            holder.findViewById<TextView>(R.id.tvName).text = s.name
-            holder.setOnClickListener {
+        val grid = findViewById<android.widget.GridLayout>(R.id.sealGrid)
+        for (s in seals) {
+            val item = layoutInflater.inflate(R.layout.item_seal, grid, false)
+            item.findViewById<TextView>(R.id.tvTerm).text = s.term
+            item.findViewById<TextView>(R.id.tvName).text = s.name
+            item.setOnClickListener {
                 when (s.name) {
                     "戚都翁" -> startActivity(android.content.Intent(this, QiduwengActivity::class.java))
                     "金口诀" -> startActivity(android.content.Intent(this, JinkoujueActivity::class.java))
                     else -> Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
                 }
             }
+            val p = android.widget.GridLayout.LayoutParams()
+            p.columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+            p.width = 0
+            p.setMargins(dp(4), dp(10), dp(4), dp(2))
+            grid.addView(item, p)
         }
         findViewById<View>(R.id.btnSettings).setOnClickListener {
             Toast.makeText(this, "设置（预览，未接功能）", Toast.LENGTH_SHORT).show()

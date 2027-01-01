@@ -32,104 +32,13 @@
             android:src="@drawable/ic_settings" />
     </FrameLayout>
 
-    <!-- 第一排：4 列等宽，章在各列内居中 -->
-    <LinearLayout
+    <!-- 印章网格：每行4列等宽均分，章多了自动换行（新章只需往 MainActivity.seals 里加一条） -->
+    <GridLayout
+        android:id="@+id/sealGrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp">
-            <include
-                android:id="@+id/seal1"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp">
-            <include
-                android:id="@+id/seal2"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp">
-            <include
-                android:id="@+id/seal3"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp">
-            <include
-                android:id="@+id/seal4"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <!-- 第二排：与第一排同构，只放金口诀 → 与小六壬严格同列同位 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp">
-            <include
-                android:id="@+id/seal5"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-        <!-- 新章扩展位：把下面注释打开，id 顺延（seal6/seal7…），MainActivity.seals 同步加即可
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1">
-            <include
-                android:id="@+id/seal6"
-                layout="@layout/item_seal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal" />
-        </FrameLayout>
-        -->
-    </LinearLayout>
+        android:columnCount="4" />
 
     <Space
         android:layout_width="match_parent"
