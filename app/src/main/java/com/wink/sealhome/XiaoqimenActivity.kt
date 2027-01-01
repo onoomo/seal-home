@@ -192,7 +192,7 @@ class XiaoqimenActivity : AppCompatActivity() {
         syncLeap(lunarMonth)
         cbLeap.isChecked = lunarLeap
 
-        val onYearMonth = { _: AdapterView<*>, _: View, pos: Int, _: Long ->
+        val onYearMonth = { _: AdapterView<*>, _: View?, pos: Int, _: Long ->
             lunarYear = years[spYear.selectedItemPosition.coerceAtMost(years.size - 1)]
             val m = spMonth.selectedItemPosition + 1
             syncLeap(m)
@@ -200,11 +200,11 @@ class XiaoqimenActivity : AppCompatActivity() {
             fillDay(m, cbLeap.isChecked)
         }
         spYear.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v ?: View(this), pos, id) }
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
             override fun onNothingSelected(p: AdapterView<*>) {}
         }
         spMonth.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v ?: View(this), pos, id) }
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
             override fun onNothingSelected(p: AdapterView<*>) {}
         }
         cbLeap.setOnCheckedChangeListener { _, checked -> fillDay(spMonth.selectedItemPosition + 1, checked) }
