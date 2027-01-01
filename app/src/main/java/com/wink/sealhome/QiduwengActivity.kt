@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.util.LunarCalendar
 import android.app.AlertDialog
+import android.widget.TextView
 import java.time.LocalDateTime
 import java.util.Random
 
@@ -99,8 +100,9 @@ class QiduwengActivity : AppCompatActivity() {
                 if (m == 1) {
                     val rnd = Random()
                     hour = rnd.nextInt(24); minute = rnd.nextInt(60)
+                    refreshTimeLine()
                 }
-                buildYongTiCard()
+                applyMode()
             }
         }
         refreshAll()
@@ -115,55 +117,30 @@ class QiduwengActivity : AppCompatActivity() {
                 }, hour, minute, true).show()
             }, year, month - 1, day).show()
         }
-        findViewById<View>(R.id.btnCast).setOnClickListener { cast() }
-
-        buildYongTiCard()
-    }
-
-    private val GRAYV = Color.parseColor("#9C9CA3")
-
-    /** 随机盘模式下显示「用/体」手选卡（易学工具图1同款） */
-    private fun buildYongTiCard() {
-        val holder = findViewById<LinearLayout>(R.id.yongTiHolder)
-        holder.removeAllViews()
-        if (mode != 1) return
-        val card = LinearLayout(this)
-        card.orientation = LinearLayout.VERTICAL
-        card.setBackgroundResource(R.drawable.bg_card_light)
-        card.setPadding(dp(18), dp(4), dp(18), dp(4))
-
-        fun row(label: String, value: String, onPick: () -> Unit): View {
-            val r = LinearLayout(this)
-            r.orientation = LinearLayout.HORIZONTAL
-            r.gravity = Gravity.CENTER_VERTICAL
-            r.setPadding(0, dp(14), 0, dp(14))
-            val lb = tv(label, INK, 17, bold = true)
-            lb.layoutParams = LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT)
-            r.addView(lb)
-            r.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
-            r.addView(tv(value, INK, 17))
-            r.addView(tv(" ▾", GRAYV, 13))
-            r.setOnClickListener { onPick() }
-            return r
-        }
         val wxList = arrayOf("水", "火", "木", "金", "土")
         val zhiList = arrayOf("子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥")
-        card.addView(row("用", selYong) {
+        findViewById<View>(R.id.rowYong).setOnClickListener {
             AlertDialog.Builder(this).setTitle("选择用（五行）")
-                .setItems(wxList) { _, w -> selYong = wxList[w]; buildYongTiCard() }.show()
-        })
-        card.addView(hLine())
-        card.addView(row("体", selTi) {
+                .setItems(wxList) { _, w ->
+                    selYong = wxList[w]
+                    findViewById<TextView>(R.id.tvYong).text = selYong
+                }.show()
+        }
+        findViewById<View>(R.id.rowTi).setOnClickListener {
             AlertDialog.Builder(this).setTitle("选择体（地支）")
-                .setItems(zhiList) { _, w -> selTi = zhiList[w]; buildYongTiCard() }.show()
-        })
-        holder.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+                .setItems(zhiList) { _, w ->
+                    selTi = zhiList[w]
+                    findViewById<TextView>(R.id.tvTi).text = selTi
+                }.show()
+        }
+        findViewById<View>(R.id.btnCast).setOnClickListener { cast() }
     }
 
-    private fun hLine(): View {
-        val v = View(this)
-        v.setBackgroundColor(Color.parseColor("#E8E8EA"))
-        return v
+    private fun applyMode() {
+        findViewById<LinearLayout>(R.id.yongTiCard).visibility =
+            if (mode == 1) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tvYong).text = selYong
+        findViewById<TextView>(R.id.tvTi).text = selTi
     }
 
     private fun cast() {

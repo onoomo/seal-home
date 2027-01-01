@@ -189,7 +189,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         l.orientation = LinearLayout.HORIZONTAL
         l.gravity = Gravity.CENTER_VERTICAL
         l.build()
-        l.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(h))
+        l.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, h)
         return l
     }
 
@@ -307,7 +307,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val row0 = LinearLayout(this)
         for (z in listOf("巳", "午", "未", "申")) {
             row0.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()),
-                LinearLayout.LayoutParams(0, dp(104), 1f).apply { setMargins(1, 1, 1, 1) })
+                LinearLayout.LayoutParams(0, dp(112), 1f).apply { setMargins(1, 1, 1, 1) })
         }
         board.addView(row0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
@@ -328,12 +328,12 @@ class JinkoujueResultActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(1, 1, 1, 1) })
         }
         mid.addView(rightCol, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-        board.addView(mid, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(208)))
+        board.addView(mid, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(224)))
 
         val row3 = LinearLayout(this)
         for (z in listOf("寅", "丑", "子", "亥")) {
             row3.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()),
-                LinearLayout.LayoutParams(0, dp(104), 1f).apply { setMargins(1, 1, 1, 1) })
+                LinearLayout.LayoutParams(0, dp(112), 1f).apply { setMargins(1, 1, 1, 1) })
         }
         board.addView(row3, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         return board

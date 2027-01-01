@@ -126,10 +126,101 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/yongTiHolder"
+            android:id="@+id/yongTiCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/rowYong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:text="用"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvYong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="土"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:fontFamily="serif" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="▾"
+                    android:textColor="#9C9CA3"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#E8E8EA" />
+
+            <LinearLayout
+                android:id="@+id/rowTi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:text="体"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvTi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="卯"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:fontFamily="serif" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="▾"
+                    android:textColor="#9C9CA3"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
