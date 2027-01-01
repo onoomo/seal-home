@@ -20,14 +20,15 @@ class MainActivity : AppCompatActivity() {
         Seal("虚", "潜虚"),
         Seal("行", "五行占"),
         Seal("戚", "戚都翁"),
-        Seal("金", "金口诀")
+        Seal("金", "金口诀"),
+        Seal("紫", "紫微斗数")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val holderIds = intArrayOf(R.id.seal1, R.id.seal2, R.id.seal3, R.id.seal4, R.id.seal5)
+        val holderIds = intArrayOf(R.id.seal1, R.id.seal2, R.id.seal3, R.id.seal4, R.id.seal5, R.id.seal6)
         for (i in holderIds.indices) {
             val holder = findViewById<LinearLayout>(holderIds[i])
             val s = seals[i]
@@ -37,6 +38,7 @@ class MainActivity : AppCompatActivity() {
                 when (s.name) {
                     "戚都翁" -> startActivity(android.content.Intent(this, QiduwengActivity::class.java))
                     "金口诀" -> startActivity(android.content.Intent(this, JinkoujueActivity::class.java))
+                    "紫微斗数" -> startActivity(android.content.Intent(this, ZiweiActivity::class.java))
                     else -> Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
                 }
             }

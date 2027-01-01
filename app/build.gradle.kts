@@ -11,8 +11,8 @@ android {
         applicationId = "com.wink.sealhome"
         minSdk = 24
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.21"
+        versionCode = 30
+        versionName = "1.22"
     }
 
     signingConfigs {
