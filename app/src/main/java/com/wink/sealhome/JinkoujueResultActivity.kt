@@ -289,6 +289,8 @@ class JinkoujueResultActivity : AppCompatActivity() {
             val g = tv(gan, wxColor(wxGan), 11)
             g.layoutParams = LinearLayout.LayoutParams(dp(12), LinearLayout.LayoutParams.WRAP_CONTENT)
             line.addView(g)
+        } else {
+            line.addView(View(this), LinearLayout.LayoutParams(dp(12), 1))
         }
         if (zhi != null) {
             val z = tv(zhi, wxColor(wxZhi), 12)
