@@ -1,0 +1,7 @@
+﻿2027-01-01T11:06:44.4404599Z ##[group]Run chmod +x gradlew
+2027-01-01T11:06:44.4404943Z [36;1mchmod +x gradlew[0m
+2027-01-01T11:06:44.4448845Z shell: /usr/bin/bash -e {0}
+2027-01-01T11:06:44.4449113Z env:
+2027-01-01T11:06:44.4449424Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2027-01-01T11:06:44.4449946Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2027-01-01T11:06:44.4450332Z ##[endgroup]

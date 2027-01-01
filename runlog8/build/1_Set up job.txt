@@ -1,0 +1,34 @@
+﻿2027-01-01T11:06:26.6719615Z Current runner version: '2.338.2'
+2027-01-01T11:06:26.6743627Z ##[group]Runner Image Provisioner
+2027-01-01T11:06:26.6744573Z Hosted Compute Agent
+2027-01-01T11:06:26.6745177Z Version: 20261216.650
+2027-01-01T11:06:26.6745792Z Commit: 986ba954cf47196e0e30b8eb79190c7831863610
+2027-01-01T11:06:26.6746964Z Build Date: 2026-12-16T19:58:31Z
+2027-01-01T11:06:26.6747726Z Worker ID: {d4cf240f-5f8d-4a51-aeeb-939f1749e26e}
+2027-01-01T11:06:26.6748417Z Region: northcentralus
+2027-01-01T11:06:26.6749065Z Cloud: Azure
+2027-01-01T11:06:26.6749620Z ##[endgroup]
+2027-01-01T11:06:26.6751162Z ##[group]Operating System
+2027-01-01T11:06:26.6751891Z Ubuntu
+2027-01-01T11:06:26.6752375Z 26.04.1
+2027-01-01T11:06:26.6752930Z LTS
+2027-01-01T11:06:26.6753428Z ##[endgroup]
+2027-01-01T11:06:26.6753999Z ##[group]Runner Image
+2027-01-01T11:06:26.6754637Z Image: ubuntu-26.04
+2027-01-01T11:06:26.6755180Z Version: 20261220.41.1
+2027-01-01T11:06:26.6756304Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261220.41/images/ubuntu/Ubuntu2604-Readme.md
+2027-01-01T11:06:26.6758623Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261220.41
+2027-01-01T11:06:26.6759651Z ##[endgroup]
+2027-01-01T11:06:26.6761107Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T11:06:26.6763228Z Contents: write
+2027-01-01T11:06:26.6763894Z Metadata: read
+2027-01-01T11:06:26.6764567Z ##[endgroup]
+2027-01-01T11:06:26.6766910Z Secret source: Actions
+2027-01-01T11:06:26.6767997Z Cache mode: write
+2027-01-01T11:06:26.6768946Z Prepare workflow directory
+2027-01-01T11:06:26.7109538Z Prepare all required actions
+2027-01-01T11:06:26.7157575Z Getting action download info
+2027-01-01T11:06:27.0198729Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2027-01-01T11:06:27.1106236Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2027-01-01T11:06:27.4275080Z Download action repository 'softprops/action-gh-release@v2' (SHA:3bb12739c298aeb8a4eeaf626c5b8d85266b0e65)
+2027-01-01T11:06:27.7375885Z Complete job name: build

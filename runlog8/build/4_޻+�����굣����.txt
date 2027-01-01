@@ -1,0 +1,10 @@
+﻿2027-01-01T11:06:28.6644034Z ##[group]Run VN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+2027-01-01T11:06:28.6645664Z [36;1mVN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)[0m
+2027-01-01T11:06:28.6647336Z [36;1mVC=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts)[0m
+2027-01-01T11:06:28.6648574Z [36;1mecho "tag=v$VN" >> "$GITHUB_OUTPUT"[0m
+2027-01-01T11:06:28.6649741Z [36;1mecho "apkName=yuanzhang_v${VN}.apk" >> "$GITHUB_OUTPUT"[0m
+2027-01-01T11:06:28.6747951Z shell: /usr/bin/bash -e {0}
+2027-01-01T11:06:28.6748827Z env:
+2027-01-01T11:06:28.6749787Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2027-01-01T11:06:28.6751369Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2027-01-01T11:06:28.6752627Z ##[endgroup]

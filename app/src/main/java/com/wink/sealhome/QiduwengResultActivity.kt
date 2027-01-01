@@ -9,7 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.wink.sealhome.engine.NAYIN
+import com.wink.sealhome.engine.AlmanacData
 import com.wink.sealhome.engine.Qiduweng
 import com.wink.sealhome.engine.QiduwengData
 import com.wink.sealhome.util.LunarCalendar
@@ -135,7 +135,7 @@ class QiduwengResultActivity : AppCompatActivity() {
             line.addView(tv(gz[0].toString(), wxColor(gz[0].toString()), 26))
             line.addView(tv(gz[1].toString(), wxColor(gz[1].toString()), 26))
             col.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            val ny = tv(NAYIN[gz] ?: "", GRAY, 12)
+            val ny = tv(AlmanacData.NAYIN[gz] ?: "", GRAY, 12)
             ny.gravity = Gravity.CENTER
             col.addView(ny, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             val kk = tv(r.xunKong.getOrNull(i) ?: "", GRAY, 12)
@@ -185,7 +185,7 @@ class QiduwengResultActivity : AppCompatActivity() {
         val tiDy = QiduwengData.TI_DUANYU[r.tiZhi]
         val yongDy = QiduwengData.YONG_DUANYU[r.yongXing]
 
-        fun dyCard(no: Int, headMain: TextView, tagText: String, arr: List<String>?) {
+        fun dyCard(no: Int, headMain: View, tagText: String, arr: List<String>?) {
             if (arr == null) return
             val c = card()
             val head = LinearLayout(this)

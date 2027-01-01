@@ -4,12 +4,13 @@ plugins {
 
 android {
     namespace = "com.wink.sealhome"
-    compileSdk = 37
+    compileSdk = 36
+        buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.wink.sealhome"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 9
         versionName = "1.8"
     }
