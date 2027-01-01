@@ -20,7 +20,8 @@ class MainActivity : AppCompatActivity() {
         Seal("虚", "潜虚"),
         Seal("行", "五行占"),
         Seal("戚", "戚都翁"),
-        Seal("金", "金口诀")
+        Seal("金", "金口诀"),
+        Seal("奇", "小奇门")
     )
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
                 when (s.name) {
                     "戚都翁" -> startActivity(android.content.Intent(this, QiduwengActivity::class.java))
                     "金口诀" -> startActivity(android.content.Intent(this, JinkoujueActivity::class.java))
+                    "小奇门" -> startActivity(android.content.Intent(this, XiaoqimenActivity::class.java))
                     else -> Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
                 }
             }
