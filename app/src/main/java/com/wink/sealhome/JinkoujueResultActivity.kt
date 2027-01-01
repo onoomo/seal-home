@@ -167,27 +167,26 @@ class JinkoujueResultActivity : AppCompatActivity() {
         groups.gravity = Gravity.CENTER_VERTICAL
         groups.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(9) }
         r.siZhu.forEachIndexed { i, gz ->
+            if (i > 0) groups.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
             val pair = LinearLayout(this)
             pair.orientation = LinearLayout.HORIZONTAL
             pair.gravity = Gravity.CENTER_VERTICAL
-            val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 17)
-            g.setPadding(if (i == 0) 0 else dp(6), 0, 0, 0)
-            pair.addView(g)
+            pair.addView(tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 17))
             val z = tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 17)
             z.setPadding(dp(2), 0, 0, 0)
             pair.addView(z)
-            groups.addView(pair, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, if (i == 0) 0.72f else 1f))
+            groups.addView(pair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         szRow.addView(groups)
         szRow.addView(tv(r.xunkong, XK_RED, 12))
         c.addView(szRow)
 
         // 月将行
+        c.addView(hLine(LINE, 1, 10, 0))
         val yj = LinearLayout(this)
         yj.orientation = LinearLayout.HORIZONTAL
         yj.gravity = Gravity.CENTER_VERTICAL
         yj.setPadding(0, dp(10), 0, 0)
-        yj.addView(hLineTop())
         val item = LinearLayout(this)
         item.orientation = LinearLayout.HORIZONTAL
         item.gravity = Gravity.CENTER_VERTICAL
@@ -206,13 +205,6 @@ class JinkoujueResultActivity : AppCompatActivity() {
         yj.addView(item)
         c.addView(yj)
         return c
-    }
-
-    private fun hLineTop(): View {
-        val v = View(this)
-        v.setBackgroundColor(LINE)
-        v.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-        return v
     }
 
     // ───────── 四位大卡（jk-course-card） ─────────
@@ -325,13 +317,12 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val head = LinearLayout(this)
         head.gravity = Gravity.CENTER
         head.setPadding(0, dp(5), 0, dp(4))
-        val dz = tv(p.zhi, wxColor(Jinkoujue.WXZ[p.zhi] ?: ""), 14)
-        head.addView(dz)
+        head.addView(tv(p.zhi, wxColor(Jinkoujue.WXZ[p.zhi] ?: ""), 14))
+        cell.addView(head)
         val hv = View(this)
         hv.setBackgroundColor(if (isSel) Color.parseColor("#EDE5D8") else LINE2)
         hv.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
-        head.addView(hv)
-        cell.addView(head)
+        cell.addView(hv)
 
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
