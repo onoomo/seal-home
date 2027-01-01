@@ -15,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.util.LunarCalendar
 import android.app.AlertDialog
 import android.widget.TextView
-import android.app.AlertDialog
 import java.time.LocalDateTime
 import java.util.Random
 
