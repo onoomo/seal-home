@@ -89,6 +89,28 @@ class XiaoqimenResultActivity : AppCompatActivity() {
         return v
     }
 
+
+    private fun cnYear(y: Int): String {
+        val digits = arrayOf("〇", "一", "二", "三", "四", "五", "六", "七", "八", "九")
+        return "${digits[y / 1000]}${digits[y / 100 % 10]}${digits[y / 10 % 10]}${digits[y % 10]}"
+    }
+
+    private fun lunarCnText(lun: LunarCalendar.LunarDate): String {
+        val leap = if (lun.isLeap) "闰" else ""
+        val m = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")[(lun.month - 1 + 12) % 12]
+        return "${cnYear(lun.year)}年${leap}${m}月${dayCn(lun.day)}"
+    }
+
+    private fun dayCn(d: Int): String = when {
+        d == 10 -> "初十"; d == 20 -> "二十"; d == 30 -> "三十"
+        d < 10 -> "初" + arrayOf("一","二","三","四","五","六","七","八","九")[d]
+        d < 20 -> "十" + arrayOf("一","二","三","四","五","六","七","八","九")[d - 10]
+        else -> "廿" + arrayOf("一","二","三","四","五","六","七","八","九")[d - 20]
+    }
+
+    private fun wuxingPair(gz: String): String =
+        (ZIWUX[Jinkoujue.GAN.indexOf(gz[0].toString())]) + (ZIWUZ[LunarCalendar.DIZHI.indexOf(gz[1].toString())])
+
     private fun show() {
         val calType = intent.getIntExtra("calType", 0)
         val hour = intent.getIntExtra("hour", 12)
@@ -123,48 +145,36 @@ class XiaoqimenResultActivity : AppCompatActivity() {
         val container = findViewById<LinearLayout>(R.id.resultContainer)
         container.removeAllViews()
 
-        // ───── 信息卡 ─────
+        // ───── 信息卡（1:1 原版：公历（阳历）/农历（阴历）/五行属性）─────
         val c = card()
-        c.addView(infoRow("公历") {
-            addView(tv(String.format("%d-%02d-%02d %02d时", dt.year, dt.monthValue, dt.dayOfMonth, hour), INK, 14))
-        })
-        c.addView(infoRow("农历") {
-            val leap = if (lun.isLeap) "闰" else ""
-            addView(tv("${leap}${lun.month}月${lun.day}日 ${hZhi}时", INK, 14))
-        })
-        c.addView(hLine(LINE, 1, 10, 11))
-        val szRow = LinearLayout(this)
-        szRow.orientation = LinearLayout.HORIZONTAL
-        szRow.gravity = Gravity.CENTER_VERTICAL
-        val szLb = tv("四值", LABEL, 13)
-        szLb.layoutParams = LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT)
-        szRow.addView(szLb)
-        val groups = LinearLayout(this)
-        groups.orientation = LinearLayout.HORIZONTAL
-        groups.gravity = Gravity.CENTER_VERTICAL
-        groups.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(6) }
-        listOf(yearGZ, monthGZ, dayGZ, hourGZ).forEachIndexed { i, gz ->
-            if (i > 0) groups.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            val pair = LinearLayout(this)
-            pair.orientation = LinearLayout.HORIZONTAL
-            pair.gravity = Gravity.CENTER_VERTICAL
-            val wxg = ZIWUX[Jinkoujue.GAN.indexOf(gz[0].toString())]
-            val wxz = ZIWUZ[LunarCalendar.DIZHI.indexOf(gz[1].toString())]
-            pair.addView(tv(gz[0].toString(), WX_COLOR[wxg] ?: INK, 15))
-            pair.addView(tv(gz[1].toString(), WX_COLOR[wxz] ?: INK, 15))
-            groups.addView(pair)
+        val infoRows = listOf(
+            Pair("公历（阳历）", String.format("%d-%02d-%02d", dt.year, dt.monthValue, dt.dayOfMonth)),
+            Pair("农历（阴历）", lunarCnText(lun)),
+            Pair("五行属性", listOf(yearGZ, monthGZ, dayGZ, hourGZ).joinToString("  ") { wuxingPair(it) })
+        )
+        infoRows.forEachIndexed { i, (label, value) ->
+            if (i > 0) c.addView(hLine(LINE, 1, 10, 10))
+            c.addView(infoRow(label) { addView(tv(value, INK, 14)) })
         }
-        szRow.addView(groups)
-        c.addView(szRow)
-        c.addView(hLine(LINE, 1, 10, 10))
-        c.addView(infoRow("年空") { addView(tv(xunKong(yearGzIdx), INK, 14)) })
-        c.addView(hLine(LINE, 1, 10, 10))
-        c.addView(infoRow("日空") { addView(tv(xunKong(dayGzIdx), INK, 14)) })
         container.addView(c)
 
-        // ───── 飞宫盘图（按时支 1..12，与问心处 /static/pages/xq/ 同源）─────
+        // ───── 盘卡：头部四值+旬空行（1:1 原版样式）─────
         val picCard = card()
-        picCard.setPadding(dp(8), dp(8), dp(8), dp(8))
+        picCard.setPadding(dp(10), dp(10), dp(10), dp(10))
+        val head = TextView(this)
+        head.typeface = Typeface.SERIF
+        head.gravity = Gravity.CENTER
+        head.textSize = 14f
+        head.setPadding(0, dp(4), 0, dp(8))
+        val yxk = xunKong(yearGzIdx); val dxk = xunKong(dayGzIdx)
+        head.text = "${yearGZ}年(${yxk}) ${monthGZ}月 ${dayGZ}日(${dxk}) ${hourGZ}时"
+        val ss = android.text.SpannableString(head.text)
+        listOf(yxk, dxk).forEach { k ->
+            val idx = head.text.indexOf("($k)")
+            if (idx >= 0) ss.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#C0483B")), idx + 1, idx + 1 + k.length + 2, android.text.SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        head.setText(ss)
+        picCard.addView(head, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val img = ImageView(this)
         img.adjustViewBounds = true
         val ins = assets.open("xq/${hIdx + 1}.png")
