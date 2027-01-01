@@ -116,7 +116,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         row.gravity = Gravity.CENTER_VERTICAL
         row.setPadding(dp(18), dp(14), dp(18), dp(14))
         val lb = tv(label, GRAY, 16)
-        lb.layoutParams = LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT)
+        lb.layoutParams = LinearLayout.LayoutParams(dp(46), LinearLayout.LayoutParams.WRAP_CONTENT)
         row.addView(lb)
         row.build()
         return row
@@ -347,15 +347,15 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val info = card()
         info.addView(infoRow("四值") {
             r.siZhu.forEachIndexed { i, gz ->
-                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 36)
-                g.setPadding(dp(if (i == 0) 14 else 30), 0, 0, 0)
+                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 26)
+                g.setPadding(dp(if (i == 0) 10 else 12), 0, 0, 0)
                 addView(g)
-                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 36))
+                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 26))
             }
-            addView(tv(" [${r.xunkong}空]", GRAY, 15))
+            addView(tv(" [${r.xunkong}空]", GRAY, 11))
         })
         info.addView(hLine())
-        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 36)) })
+        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 30)) })
         resultContainer.addView(info)
         addGap(14)
 
