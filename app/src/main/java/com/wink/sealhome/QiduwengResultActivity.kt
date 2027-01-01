@@ -9,41 +9,45 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.wink.sealhome.engine.NAYIN
 import com.wink.sealhome.engine.Qiduweng
 import com.wink.sealhome.engine.QiduwengData
+import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-/** 戚都翁结果页 —— 信息表/四柱/体用大卡/体用类象/占断口诀 */
+/** 戚都翁结果页 —— 1:1 易学工具图1：信息卡(公历/农历/四柱带纳音旬空) + 体用箭头大卡 + ①体②用类象卡 */
 class QiduwengResultActivity : AppCompatActivity() {
 
     private lateinit var resultContainer: LinearLayout
-    private var caseIdx = 0
     private var lastResult: Qiduweng.Result? = null
     private var question = ""
+    private var year = 0; private var month = 0; private var day = 0
+    private var hour = 0; private var minute = 0
 
-    private val LABEL = Color.parseColor("#4A5A8A")
-    private val TEXT = Color.parseColor("#2A2620")
-    private val RED = Color.parseColor("#B0392E")
+    private val INK = Color.parseColor("#1C1C1E")
+    private val GRAY = Color.parseColor("#9C9CA3")
+    private val RED = Color.parseColor("#C2483B")
+    private val GREEN = Color.parseColor("#2E8B57")
 
-    private fun wxColor(wx: String) = when (wx) {
-        "金" -> Color.parseColor("#FFA500"); "水" -> Color.parseColor("#0074E4")
-        "木" -> Color.parseColor("#00A879"); "火" -> Color.parseColor("#ED4D49")
-        "土" -> Color.parseColor("#A64B00"); else -> TEXT
+    private val MONTH_CN = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
+    private val CN_NUM = arrayOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
+    private fun dayCn(d: Int) = when {
+        d == 10 -> "初十"; d == 20 -> "二十"; d == 30 -> "三十"
+        d < 10 -> "初" + CN_NUM[d]
+        d < 20 -> "十" + CN_NUM[d - 10]
+        else -> "廿" + CN_NUM[d - 20]
     }
 
-    private fun ganColor(g: String) = when (g) {
-        "甲", "乙", "寅", "卯" -> Color.parseColor("#00A879")
-        "丙", "丁", "巳", "午" -> Color.parseColor("#ED4D49")
-        "戊", "己", "辰", "戌", "丑", "未" -> Color.parseColor("#A64B00")
-        "庚", "辛", "申", "酉" -> Color.parseColor("#FFA500")
-        "壬", "癸", "亥", "子" -> Color.parseColor("#0074E4")
-        else -> TEXT
+    private fun wxColor(wx: String) = when (wx) {
+        "金" -> Color.parseColor("#B8860B"); "水" -> Color.parseColor("#0074E4")
+        "木" -> Color.parseColor("#2E8B57"); "火" -> Color.parseColor("#C2483B")
+        "土" -> Color.parseColor("#A0522D"); else -> INK
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun tv(text: String, color: Int, size: Int, bold: Boolean = false, serif: Boolean = false): TextView {
+    private fun tv(text: String, color: Int, size: Int, bold: Boolean = false, serif: Boolean = true): TextView {
         val t = TextView(this)
         t.text = text
         t.setTextColor(color)
@@ -53,27 +57,22 @@ class QiduwengResultActivity : AppCompatActivity() {
         return t
     }
 
-    private fun card(border: Boolean = false): LinearLayout {
+    private fun card(): LinearLayout {
         val l = LinearLayout(this)
         l.orientation = LinearLayout.VERTICAL
-        l.setBackgroundResource(if (border) R.drawable.bg_card_border else R.drawable.bg_card)
+        l.setBackgroundResource(R.drawable.bg_cell)
         return l
     }
 
-    private fun infoLine(label: String, value: String, gray: Boolean = false): View {
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.setPadding(dp(14), dp(7), dp(14), dp(7))
-        val lb = tv(label, LABEL, 15)
-        lb.layoutParams = LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.WRAP_CONTENT)
-        row.addView(lb)
-        row.addView(tv(value, if (gray) Color.parseColor("#999999") else TEXT, 15))
-        return row
+    private fun hLine(): View {
+        val v = View(this)
+        v.setBackgroundColor(Color.parseColor("#EFEFEC"))
+        return v
     }
 
-    private fun addGap(h: Int, parent: LinearLayout = resultContainer) {
+    private fun addGap(h: Int) {
         val v = View(this)
-        parent.addView(v, LinearLayout.LayoutParams(1, dp(h)))
+        resultContainer.addView(v, LinearLayout.LayoutParams(1, dp(h)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,181 +84,169 @@ class QiduwengResultActivity : AppCompatActivity() {
         val dtText = intent.getStringExtra("dt")
 
         try {
-            lastResult = Qiduweng.paipan(LocalDateTime.parse(dtText, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+            val dt = LocalDateTime.parse(dtText, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+            year = dt.year; month = dt.monthValue; day = dt.dayOfMonth
+            hour = dt.hour; minute = dt.minute
+            lastResult = Qiduweng.paipan(dt)
         } catch (e: Exception) {
             Toast.makeText(this, "排盘失败：${e.message}", Toast.LENGTH_SHORT).show()
             finish(); return
         }
-        showResult(lastResult!!, question)
+        showResult(lastResult!!)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
     }
 
-    private fun showResult(r: Qiduweng.Result, question: String) {
-        val questionText = question.ifEmpty { "输入预测事项" }
+    private fun circled(n: Int): String = when (n) { 1 -> "①"; 2 -> "②"; else -> "$n" }
 
-        // ── 信息表 ──
+    private fun showResult(r: Qiduweng.Result) {
+        // ── 信息卡：公历/农历/四柱 ──
         val info = card()
-        info.addView(infoLine("事项", questionText, question.isEmpty()))
-        info.addView(infoLine("起局", r.ju))
-        info.addView(infoLine("日期", r.date))
-        info.addView(infoLine("节气", r.jieqi))
+        info.addView(infoRow("公历") {
+            addView(tv(String.format("%04d-%02d-%02d %02d:%02d", year, month, day, hour, minute), INK, 19))
+        })
+        info.addView(hLine())
+        info.addView(infoRow("农历") {
+            val lun = LunarCalendar.fromDateTime(LocalDateTime.of(year, month, day, hour, minute))
+            val leap = if (lun.isLeap) "闰" else ""
+            val ycn = lun.year.toString().map { CN_NUM[it.toString().toInt()] }.joinToString("")
+            addView(tv("${leap}${ycn}年${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}", INK, 19))
+            addView(tv(" " + lun.hourZhi + "时", RED, 19))
+        })
+        info.addView(hLine())
 
-        val headRow = LinearLayout(this)
-        headRow.orientation = LinearLayout.HORIZONTAL
-        headRow.setPadding(0, dp(6), 0, dp(6))
-        headRow.addView(View(this), LinearLayout.LayoutParams(dp(52), 0))
-        for (h in listOf("年柱", "月柱", "日柱", "时柱")) {
-            val t = tv(h, LABEL, 14)
-            t.gravity = Gravity.CENTER
-            headRow.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        info.addView(headRow)
-
+        // 四柱 4 列：标签 / 干支着色 / 纳音 / 旬空，日柱高亮
         val gzRow = LinearLayout(this)
         gzRow.orientation = LinearLayout.HORIZONTAL
-        gzRow.gravity = Gravity.CENTER_VERTICAL
-        gzRow.setPadding(0, 0, 0, dp(4))
-        val lb4 = tv("四柱", LABEL, 15)
-        lb4.layoutParams = LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.WRAP_CONTENT)
-        gzRow.addView(lb4)
-        for (gz in r.siZhu) {
+        gzRow.setPadding(dp(6), dp(14), dp(6), dp(14))
+        val colLabels = listOf("年柱", "月柱", "日柱", "时柱")
+        r.siZhu.forEachIndexed { i, gz ->
             val col = LinearLayout(this)
             col.orientation = LinearLayout.VERTICAL
             col.gravity = Gravity.CENTER_HORIZONTAL
-            val g = gz.getOrNull(0)?.toString() ?: ""
-            val z = gz.getOrNull(1)?.toString() ?: ""
-            col.addView(tv(g, ganColor(g), 24, bold = true, serif = true))
-            col.addView(tv(z, ganColor(z), 24, bold = true, serif = true))
+            if (i == 2) col.setBackgroundResource(R.drawable.bg_card_light)
+            else col.background = null
+            col.setPadding(dp(6), dp(10), dp(6), dp(10))
+            val lt = tv(colLabels[i], GRAY, 14)
+            lt.gravity = Gravity.CENTER
+            col.addView(lt, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            val line = LinearLayout(this)
+            line.gravity = Gravity.CENTER
+            line.addView(tv(gz[0].toString(), wxColor(gz[0].toString()), 26))
+            line.addView(tv(gz[1].toString(), wxColor(gz[1].toString()), 26))
+            col.addView(line, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            val ny = tv(NAYIN[gz] ?: "", GRAY, 12)
+            ny.gravity = Gravity.CENTER
+            col.addView(ny, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            val kk = tv(r.xunKong.getOrNull(i) ?: "", GRAY, 12)
+            kk.text = (r.xunKong.getOrNull(i) ?: "") + "空"
+            kk.gravity = Gravity.CENTER
+            col.addView(kk, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             gzRow.addView(col, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         info.addView(gzRow)
-
-        val kongRow = LinearLayout(this)
-        kongRow.orientation = LinearLayout.HORIZONTAL
-        kongRow.setPadding(0, 0, 0, dp(8))
-        kongRow.addView(View(this), LinearLayout.LayoutParams(dp(52), 0))
-        for (k in r.xunKong) {
-            val t = tv(k, TEXT, 15)
-            t.gravity = Gravity.CENTER
-            kongRow.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        info.addView(kongRow)
         resultContainer.addView(info)
+        addGap(14)
 
-        // ── 体用大卡 ──
-        val big = card(border = true)
-        big.setPadding(dp(40), dp(18), dp(40), dp(18))
+        // ── 体用大卡：用(上) → 用生体↓ → 体(下) ──
+        val big = card()
+        big.setPadding(dp(20), dp(24), dp(20), dp(24))
         big.gravity = Gravity.CENTER_HORIZONTAL
 
-        fun bigRow(prefix: String, main: View, state: String): View {
+        fun stateRow(state: String, wxBig: String, mainColor: Int, circ: Int): View {
             val row = LinearLayout(this)
             row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            val lb = tv(prefix, Color.parseColor("#888888"), 15)
-            lb.gravity = Gravity.END
-            lb.layoutParams = LinearLayout.LayoutParams(dp(38), LinearLayout.LayoutParams.WRAP_CONTENT)
-            row.addView(lb)
-            row.addView(View(this), LinearLayout.LayoutParams(dp(6), 0))
-            row.addView(main)
-            row.addView(View(this), LinearLayout.LayoutParams(dp(6), 0))
-            val st = tv(state, Color.parseColor("#999999"), 15)
-            st.layoutParams = LinearLayout.LayoutParams(dp(38), LinearLayout.LayoutParams.WRAP_CONTENT)
+            row.gravity = Gravity.CENTER
+            val st = tv(state, GRAY, 18)
+            st.layoutParams = LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT)
+            st.gravity = Gravity.CENTER
             row.addView(st)
+            row.addView(tv(wxBig, mainColor, 72, serif = true))
+            val ci = tv(circled(circ), GRAY, 18)
+            ci.layoutParams = LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT)
+            ci.gravity = Gravity.CENTER
+            row.addView(ci)
             return row
         }
 
-        val yongMain = LinearLayout(this)
-        yongMain.orientation = LinearLayout.VERTICAL
-        yongMain.gravity = Gravity.CENTER_HORIZONTAL
-        yongMain.addView(tv(r.hourStarAlias, wxColor(r.yongXing), 13, bold = true))
-        yongMain.addView(tv(r.yongXing, wxColor(r.yongXing), 44, bold = true, serif = true))
-        big.addView(bigRow("用", yongMain, r.yongState), LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
-
-        val divider = View(this)
-        divider.setBackgroundColor(Color.parseColor("#EEEEEE"))
-        big.addView(divider, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
-            setMargins(dp(0), dp(14), dp(0), dp(14)) })
-
-        big.addView(bigRow("体", tv(r.tiZhi, wxColor(r.tiWx), 44, bold = true, serif = true), r.tiState),
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
-
-        val footer = tv("月令${r.yueLingZhi}${r.yueLingWx}月　${r.relation}", Color.parseColor("#999999"), 14)
-        footer.gravity = Gravity.CENTER
-        big.addView(footer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
+        big.addView(stateRow(r.yongState, r.yongXing, wxColor(r.yongXing), 2))
+        val rel = tv(r.relationDesc.replace("，", "\n").split("\n")[0], INK, 18)
+        rel.gravity = Gravity.CENTER
+        big.addView(rel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+        val arrow = tv("↓", GREEN, 22, bold = true)
+        arrow.gravity = Gravity.CENTER
+        big.addView(arrow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2); bottomMargin = dp(2) })
+        big.addView(stateRow(r.tiState, r.tiZhi, wxColor(r.tiWx), 1))
         resultContainer.addView(big)
-        addGap(16)
+        addGap(14)
 
-        // ── 体用类象卡 ──
-        val dy = card(border = true)
-        dy.setPadding(dp(14), dp(12), dp(14), dp(12))
-        dy.addView(tv("体用类象", RED, 15, bold = true))
-        addGap(10, dy)
+        // ── ①体 / ②用 两张类象卡 ──
         val labels = listOf("形体", "性情", "部位", "职业")
         val tiDy = QiduwengData.TI_DUANYU[r.tiZhi]
         val yongDy = QiduwengData.YONG_DUANYU[r.yongXing]
 
-        fun dyRows(head: String, arr: List<String>?) {
+        fun dyCard(no: Int, headMain: TextView, tagText: String, arr: List<String>?) {
             if (arr == null) return
-            dy.addView(tv(head, LABEL, 13, bold = true))
+            val c = card()
+            val head = LinearLayout(this)
+            head.orientation = LinearLayout.HORIZONTAL
+            head.gravity = Gravity.CENTER_VERTICAL
+            head.setPadding(dp(18), dp(14), dp(18), dp(14))
+            head.addView(tv(circled(no) + "  ", GRAY, 17))
+            head.addView(headMain)
+            head.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
+            val pill = tv(tagText, GRAY, 13)
+            pill.setBackgroundResource(R.drawable.bg_card_light)
+            pill.setPadding(dp(14), dp(3), dp(14), dp(3))
+            head.addView(pill)
+            c.addView(head)
+            c.addView(hLine())
             labels.forEachIndexed { i, lb ->
                 val row = LinearLayout(this)
                 row.orientation = LinearLayout.HORIZONTAL
-                row.setPadding(0, dp(3), 0, dp(3))
-                val t = tv(lb, LABEL, 12)
-                t.layoutParams = LinearLayout.LayoutParams(dp(38), LinearLayout.LayoutParams.WRAP_CONTENT)
+                row.setPadding(dp(18), dp(13), dp(18), dp(13))
+                val t = tv(lb, GRAY, 15)
+                t.layoutParams = LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT)
                 row.addView(t)
-                row.addView(tv(arr[i], Color.parseColor("#555555"), 12),
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                dy.addView(row)
+                row.addView(tv(arr[i], INK, 15), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                c.addView(row)
+                if (i < labels.size - 1) c.addView(hLine())
             }
+            resultContainer.addView(c)
+            addGap(14)
         }
-        dyRows("体 · ${r.tiZhi}（${r.tiWx}）", tiDy)
-        dyRows("用 · ${r.yongXing}", yongDy)
-        resultContainer.addView(dy)
-        addGap(16)
 
-        // ── 占断口诀卡（左右翻页）──
-        val caseKeys = QiduwengData.CASES.keys.toList()
-        val caseCard = card(border = true)
-        caseCard.setPadding(dp(12), dp(14), dp(12), dp(14))
-        val caseHead = LinearLayout(this)
-        caseHead.orientation = LinearLayout.HORIZONTAL
-        caseHead.gravity = Gravity.CENTER_VERTICAL
-        val prev = tv("‹", RED, 20)
-        prev.gravity = Gravity.CENTER
-        prev.setBackgroundResource(R.drawable.bg_edit)
-        prev.setOnClickListener { caseIdx = (caseIdx - 1 + caseKeys.size) % caseKeys.size; refreshCase(caseCard, caseKeys) }
-        caseHead.addView(prev, LinearLayout.LayoutParams(dp(30), dp(30)))
-        val caseTitle = tv(caseKeys[caseIdx], RED, 17, bold = true)
-        caseTitle.gravity = Gravity.CENTER
-        caseHead.addView(caseTitle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        val next = tv("›", RED, 20)
-        next.gravity = Gravity.CENTER
-        next.setBackgroundResource(R.drawable.bg_edit)
-        next.setOnClickListener { caseIdx = (caseIdx + 1) % caseKeys.size; refreshCase(caseCard, caseKeys) }
-        caseHead.addView(next, LinearLayout.LayoutParams(dp(30), dp(30)))
-        caseCard.addView(caseHead)
-        addGap(12, caseCard)
-        resultContainer.addView(caseCard)
-        refreshCase(caseCard, caseKeys)
+        val tiHead = LinearLayout(this)
+        tiHead.gravity = Gravity.CENTER_VERTICAL
+        tiHead.addView(tv("体 ", INK, 18))
+        tiHead.addView(tv(r.tiZhi, wxColor(r.tiWx), 24))
+        tiHead.addView(tv("（${r.tiWx}）", wxColor(r.tiWx), 18))
+        dyCard(1, wrapped(tiHead), r.tiState, tiDy)
+
+        val yongHead = LinearLayout(this)
+        yongHead.gravity = Gravity.CENTER_VERTICAL
+        yongHead.addView(tv("用 ", INK, 18))
+        yongHead.addView(tv(r.yongXing, wxColor(r.yongXing), 24))
+        dyCard(2, wrapped(yongHead), r.yongState, yongDy)
     }
 
-    private fun refreshCase(caseCard: LinearLayout, caseKeys: List<String>) {
-        while (caseCard.childCount > 2) caseCard.removeViewAt(2)
-        val key = caseKeys.getOrNull(caseIdx) ?: return
-        val lines = QiduwengData.CASES[key] ?: return
-        for (line in lines) {
-            val t = tv(line, Color.parseColor("#666666"), 14)
-            t.gravity = Gravity.CENTER
-            val p = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            p.setMargins(0, dp(4), 0, dp(4))
-            caseCard.addView(t, p)
-        }
-        val page = tv("${caseIdx + 1} / ${caseKeys.size}", Color.parseColor("#BBBBBB"), 13)
-        page.gravity = Gravity.CENTER
-        caseCard.addView(page, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        (caseCard.getChildAt(0) as LinearLayout).getChildAt(1).let { (it as TextView).text = key }
+    private fun wrapped(v: View): View {
+        val w = LinearLayout(this)
+        w.orientation = LinearLayout.HORIZONTAL
+        w.gravity = Gravity.CENTER_VERTICAL
+        w.addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        return w
+    }
+
+    private fun infoRow(label: String, build: LinearLayout.() -> Unit): View {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(dp(18), dp(14), dp(18), dp(14))
+        val lb = tv(label, GRAY, 16)
+        lb.layoutParams = LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT)
+        row.addView(lb)
+        row.build()
+        return row
     }
 }
