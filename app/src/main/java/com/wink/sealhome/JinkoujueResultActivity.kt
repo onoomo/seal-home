@@ -182,7 +182,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
             groups.addView(pair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         szRow.addView(groups)
-        szRow.addView(tv("[${r.xunkong}]", XK_RED, 12))
+        szRow.addView(tv("[${r.xunkong}空]", XK_RED, 12))
         c.addView(szRow)
 
         // 月将行
