@@ -176,7 +176,7 @@ class XiaoqimenActivity : AppCompatActivity() {
             val days = (1..maxDay.coerceAtLeast(30)).toList()
             val arr = days.map { dayCn(it) }
             spDay.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, arr)
-            spDay.setSelection((lunarDay - 1).coerceIn(0, arr.size - 1))
+            spDay.post { spDay.setSelection((lunarDay - 1).coerceIn(0, arr.size - 1)) }
         }
         fun syncLeap(m: Int) {
             val lm = LunarCalendar.leapMonth(lunarYear)
@@ -185,9 +185,9 @@ class XiaoqimenActivity : AppCompatActivity() {
         }
 
         spYear.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, years.map { "${it}年" })
-        spYear.setSelection((lunarYear - 1900).coerceIn(0, years.size - 1))
+        spYear.post { spYear.setSelection((lunarYear - 1900).coerceIn(0, years.size - 1)) }
         spMonth.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, MONTH_CN.map { "${it}月" })
-        spMonth.setSelection((lunarMonth - 1).coerceIn(0, 11))
+        spMonth.post { spMonth.setSelection((lunarMonth - 1).coerceIn(0, 11)) }
         fillDay(lunarMonth, lunarLeap)
         syncLeap(lunarMonth)
         cbLeap.isChecked = lunarLeap

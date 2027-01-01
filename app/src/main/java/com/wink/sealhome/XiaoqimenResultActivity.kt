@@ -57,7 +57,7 @@ class XiaoqimenResultActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_jinkoujue_result)
+        setContentView(R.layout.activity_xiaoqimen_result)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         show()
     }
@@ -74,7 +74,7 @@ class XiaoqimenResultActivity : AppCompatActivity() {
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
         val lb = tv(label, LABEL, 13)
-        lb.layoutParams = LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT)
+        lb.layoutParams = LinearLayout.LayoutParams(dp(100), LinearLayout.LayoutParams.WRAP_CONTENT)
         row.addView(lb)
         build(row)
         return row
@@ -147,9 +147,12 @@ class XiaoqimenResultActivity : AppCompatActivity() {
 
         // ───── 信息卡（1:1 原版：公历（阳历）/农历（阴历）/五行属性）─────
         val c = card()
+        val lunarInput = if (calType == 1 && intent.hasExtra("lunarYear")) {
+            "${cnYear(intent.getIntExtra("lunarYear", 0))}年${if (intent.getBooleanExtra("lunarLeap", false)) "闰" else ""}${arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")[(intent.getIntExtra("lunarMonth", 1) - 1 + 12) % 12]}月${dayCn(intent.getIntExtra("lunarDay", 1))}"
+        } else lunarCnText(lun)
         val infoRows = listOf(
             Pair("公历（阳历）", String.format("%d-%02d-%02d", dt.year, dt.monthValue, dt.dayOfMonth)),
-            Pair("农历（阴历）", lunarCnText(lun)),
+            Pair("农历（阴历）", lunarInput),
             Pair("五行属性", listOf(yearGZ, monthGZ, dayGZ, hourGZ).joinToString("  ") { wuxingPair(it) })
         )
         infoRows.forEachIndexed { i, (label, value) ->
@@ -167,13 +170,15 @@ class XiaoqimenResultActivity : AppCompatActivity() {
         head.textSize = 14f
         head.setPadding(0, dp(4), 0, dp(8))
         val yxk = xunKong(yearGzIdx); val dxk = xunKong(dayGzIdx)
-        head.text = "${yearGZ}年(${yxk}) ${monthGZ}月 ${dayGZ}日(${dxk}) ${hourGZ}时"
-        val ss = android.text.SpannableString(head.text)
-        listOf(yxk, dxk).forEach { k ->
-            val idx = head.text.indexOf("($k)")
-            if (idx >= 0) ss.setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#C0483B")), idx + 1, idx + 1 + k.length + 2, android.text.SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+        val full = "${yearGZ}年(${yxk}) ${monthGZ}月 ${dayGZ}日(${dxk}) ${hourGZ}时"
+        val ss = android.text.SpannableString(full)
+        val RED = Color.parseColor("#C0483B")
+        var si = full.indexOf("(${yxk})")
+        if (si >= 0) ss.setSpan(android.text.style.ForegroundColorSpan(RED), si, si + yxk.length + 2, android.text.SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
+        si = full.indexOf("(${dxk})")
+        if (si >= 0) ss.setSpan(android.text.style.ForegroundColorSpan(RED), si, si + dxk.length + 2, android.text.SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
         head.setText(ss)
+        head.maxLines = 2
         picCard.addView(head, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val img = ImageView(this)
         img.adjustViewBounds = true
