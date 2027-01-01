@@ -32,51 +32,90 @@
             android:src="@drawable/ic_settings" />
     </FrameLayout>
 
-    <!-- 五枚圆章：4 列网格，金口诀落小六壬下方 -->
-    <GridLayout
-        android:id="@+id/sealGrid"
+    <!-- 第一排：4 列等宽，章在各列内居中 -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:columnCount="4"
-        android:useDefaultMargins="false">
+        android:orientation="horizontal">
 
-        <include
-            android:id="@+id/seal1"
-            layout="@layout/item_seal"
-            android:layout_width="wrap_content"
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:layout_gravity="fill_horizontal" />
-        <include
-            android:id="@+id/seal2"
-            layout="@layout/item_seal"
-            android:layout_width="wrap_content"
+            android:layout_weight="1">
+            <include
+                android:id="@+id/seal1"
+                layout="@layout/item_seal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+        </FrameLayout>
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:layout_gravity="fill_horizontal" />
-        <include
-            android:id="@+id/seal3"
-            layout="@layout/item_seal"
-            android:layout_width="wrap_content"
+            android:layout_weight="1">
+            <include
+                android:id="@+id/seal2"
+                layout="@layout/item_seal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+        </FrameLayout>
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:layout_gravity="fill_horizontal" />
-        <include
-            android:id="@+id/seal4"
-            layout="@layout/item_seal"
-            android:layout_width="wrap_content"
+            android:layout_weight="1">
+            <include
+                android:id="@+id/seal3"
+                layout="@layout/item_seal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+        </FrameLayout>
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:layout_gravity="fill_horizontal" />
-        <include
-            android:id="@+id/seal5"
-            layout="@layout/item_seal"
-            android:layout_width="wrap_content"
+            android:layout_weight="1">
+            <include
+                android:id="@+id/seal4"
+                layout="@layout/item_seal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- 第二排：与第一排同构，只放金口诀 → 与小六壬严格同列同位 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:layout_gravity="fill_horizontal" />
-    </GridLayout>
+            android:layout_weight="1">
+            <include
+                android:id="@+id/seal5"
+                layout="@layout/item_seal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+        </FrameLayout>
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
 
     <Space
         android:layout_width="match_parent"
