@@ -1,5 +1,7 @@
 package com.wink.sealhome
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -12,31 +14,49 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.engine.Jinkoujue
+import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-/** 金口诀起课页 —— View/XML 版，UI 1:1 对齐问心处 Compose 版（去存档/AI） */
+/** 金口诀起课页 —— 表单 1:1 对齐易学工具图1（浅色卡+男女/阳阴历分段+宫格），结果区沿用圆章风格 */
 class JinkoujueActivity : AppCompatActivity() {
 
     private lateinit var resultContainer: LinearLayout
-    private lateinit var lunarRow: LinearLayout
-    private lateinit var etDate: EditText
+    private lateinit var segSex: LinearLayout
+    private lateinit var segCal: LinearLayout
+    private lateinit var tvSolarLine: TextView
+    private lateinit var tvLunarShort: TextView
+    private lateinit var tvTime: TextView
     private lateinit var etQuestion: EditText
-    private lateinit var etLunarMonth: EditText
-    private lateinit var etLunarDay: EditText
+    private lateinit var yueJiangGrid: GridLayout
+    private lateinit var diFenGrid: GridLayout
 
-    private var calType = 0          // 0阳历 1阴历
-    private var lunarLeap = 0        // 0平月 1闰月
+    private var sex = 0               // 0男 1女（易学工具同款，不进算法）
+    private var calType = 0           // 0阳历 1阴历（同上，UI 对齐）
     private var yueJiang = -1
     private var diFen = -1
-    private var selected = -1        // 十二宫选中行
+    private var selected = -1
     private var lastResult: Jinkoujue.Result? = null
     private var lastQuestion = ""
     private var tableCard: LinearLayout? = null
 
+    private var year = 0; private var month = 0; private var day = 0
+    private var hour = 0; private var minute = 0
+
     private val LABEL = Color.parseColor("#4A5A8A")
     private val TEXT = Color.parseColor("#2A2620")
     private val RED = Color.parseColor("#B0392E")
+    private val INK = Color.parseColor("#1C1C1E")
+    private val GRAY = Color.parseColor("#9C9CA3")
+
+    private val MONTH_CN = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
+    private val CN_NUM = arrayOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
+    private fun dayCn(d: Int) = when {
+        d == 10 -> "初十"; d == 20 -> "二十"; d == 30 -> "三十"
+        d < 10 -> "初" + CN_NUM[d]
+        d < 20 -> "十" + CN_NUM[d - 10]
+        else -> "廿" + CN_NUM[d - 20]
+    }
 
     private fun wxColor(wx: String) = when (wx) {
         "金" -> Color.parseColor("#FFA500"); "水" -> Color.parseColor("#0074E4")
@@ -79,114 +99,100 @@ class JinkoujueActivity : AppCompatActivity() {
         parent.addView(v, LinearLayout.LayoutParams(1, dp(h)))
     }
 
-    /** 双选 chip 行（阳历/阴历、平月/闰月） */
-    private fun chipLine(labels: List<String>, current: Int, onPick: (Int) -> Unit): LinearLayout {
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
+    /** 分段控件：胶囊容器 + 两项，选中黑 */
+    private fun seg(container: LinearLayout, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+        container.removeAllViews()
         labels.forEachIndexed { i, s ->
-            val c = tv(s, if (i == current) Color.WHITE else Color.parseColor("#555555"), 14)
-            c.setBackgroundResource(if (i == current) R.drawable.bg_chip_sel else R.drawable.bg_chip_nor)
-            c.setPadding(dp(14), dp(6), dp(14), dp(6))
+            val sel = i == current
+            val c = tv(s, if (sel) Color.WHITE else Color.parseColor("#6B6B72"), 15, bold = sel, serif = true)
+            c.setBackgroundResource(if (sel) R.drawable.bg_seg_sel else Color.TRANSPARENT)
+            c.gravity = Gravity.CENTER
+            c.setPadding(0, dp(8), 0, dp(8))
             c.setOnClickListener { onPick(i) }
-            val p = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            p.setMargins(0, 0, dp(8), 0)
-            row.addView(c, p)
+            container.addView(c, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
-        return row
     }
 
-    /** 十二支 chip 网格（6 列 × 2 行），选中的存 index */
+    /** 4 列宫格：白底圆角块，选中黑底白字 */
     private fun zhiGrid(grid: GridLayout, current: Int, onPick: (Int) -> Unit) {
         grid.removeAllViews()
         Jinkoujue.ZHI.forEachIndexed { i, z ->
             val sel = i == current
-            val c = tv(z, if (sel) Color.WHITE else Color.parseColor("#555555"), 14)
-            c.setBackgroundResource(if (sel) R.drawable.bg_chip_sel else R.drawable.bg_chip_nor)
+            val c = tv(z, if (sel) Color.WHITE else INK, 18, serif = true)
+            c.setBackgroundResource(if (sel) R.drawable.bg_cell_sel else R.drawable.bg_cell)
             c.gravity = Gravity.CENTER
-            c.setPadding(0, dp(6), 0, dp(6))
             c.setOnClickListener { onPick(i) }
             val p = GridLayout.LayoutParams()
             p.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-            p.setMargins(dp(2), dp(2), dp(2), dp(2))
+            p.width = 0
+            p.height = dp(56)
+            p.setMargins(dp(3), dp(4), dp(3), dp(4))
             grid.addView(c, p)
         }
+    }
+
+    private fun nowDt(): LocalDateTime = LocalDateTime.now()
+
+    private fun refreshTimeLine() {
+        val dt = LocalDateTime.of(year, month, day, hour, minute)
+        val lun = LunarCalendar.fromDateTime(dt)
+        val leap = if (lun.isLeap) "闰" else ""
+        tvLunarShort.text = "${leap}${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}"
+        tvTime.text = String.format("%02d:%02d", hour, minute)
+        tvSolarLine.text = "公历 ${String.format("%04d-%02d-%02d", year, month, day)} · ${lun.hourZhi}时"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_jinkoujue)
 
-        etDate = findViewById(R.id.etDate)
-        etQuestion = findViewById(R.id.etQuestion)
         resultContainer = findViewById(R.id.resultContainer)
-        lunarRow = findViewById(R.id.lunarRow)
-        etDate.setText(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+        segSex = findViewById(R.id.segSex)
+        segCal = findViewById(R.id.segCal)
+        tvSolarLine = findViewById(R.id.tvSolarLine)
+        tvLunarShort = findViewById(R.id.tvLunarShort)
+        tvTime = findViewById(R.id.tvTime)
+        etQuestion = findViewById(R.id.etQuestion)
+        yueJiangGrid = findViewById(R.id.yueJiangGrid)
+        diFenGrid = findViewById(R.id.diFenGrid)
 
-        val calChips = findViewById<LinearLayout>(R.id.calChips)
-        val yueJiangGrid = findViewById<GridLayout>(R.id.yueJiangGrid)
-        val diFenGrid = findViewById<GridLayout>(R.id.diFenGrid)
+        resetToNow()
 
-        fun refreshChips() {
-            calChips.removeAllViews()
-            calChips.addView(chipLine(listOf("阳历", "阴历"), calType) { calType = it; refreshForm() })
-            zhiGrid(yueJiangGrid, yueJiang) { yueJiang = it; refreshChips() }
-            zhiGrid(diFenGrid, diFen) { diFen = it; refreshChips() }
+        fun refreshAll() {
+            seg(segSex, listOf("男", "女"), sex) { sex = it; refreshAll() }
+            seg(segCal, listOf("阳历", "阴历"), calType) { calType = it; refreshAll() }
+            zhiGrid(yueJiangGrid, yueJiang) { yueJiang = it; refreshAll() }
+            zhiGrid(diFenGrid, diFen) { diFen = it; refreshAll() }
         }
-
-        fun refreshLunar() {
-            lunarRow.removeAllViews()
-            lunarRow.addView(chipLine(listOf("平月", "闰月"), lunarLeap) { lunarLeap = it; refreshLunar() })
-            val m = EditText(this)
-            m.id = View.generateViewId()
-            m.hint = "月(1-12)"
-            m.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            m.gravity = Gravity.CENTER
-            m.setBackgroundResource(R.drawable.bg_edit)
-            m.setTextColor(TEXT); m.setHintTextColor(Color.parseColor("#999999")); m.textSize = 14f
-            m.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
-            m.setText(etLunarMonth?.text?.toString() ?: "")
-            etLunarMonth = m
-            lunarRow.addView(m)
-            val sp = View(this)
-            lunarRow.addView(sp, LinearLayout.LayoutParams(dp(8), 0))
-            val d = EditText(this)
-            d.id = View.generateViewId()
-            d.hint = "日"
-            d.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            d.gravity = Gravity.CENTER
-            d.setBackgroundResource(R.drawable.bg_edit)
-            d.setTextColor(TEXT); d.setHintTextColor(Color.parseColor("#999999")); d.textSize = 14f
-            d.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
-            d.setText(etLunarDay?.text?.toString() ?: "")
-            etLunarDay = d
-            lunarRow.addView(d)
-        }
-        // 初始化
-        val m0 = EditText(this); val d0 = EditText(this)
-        etLunarMonth = m0; etLunarDay = d0
-        refreshChips()
-        refreshLunar()
+        refreshAll()
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnNow).setOnClickListener { resetToNow(); refreshAll() }
+        findViewById<View>(R.id.btnPickTime).setOnClickListener {
+            DatePickerDialog(this, { _, y, m, d ->
+                year = y; month = m + 1; day = d
+                TimePickerDialog(this, { _, h, mi ->
+                    hour = h; minute = mi; refreshTimeLine()
+                }, hour, minute, true).show()
+            }, year, month - 1, day).show()
+        }
         findViewById<View>(R.id.btnCast).setOnClickListener { cast() }
     }
 
-    private fun refreshForm() {
-        lunarRow.visibility = if (calType == 1) View.VISIBLE else View.GONE
+    private fun resetToNow() {
+        val n = nowDt()
+        year = n.year; month = n.monthValue; day = n.dayOfMonth
+        hour = n.hour; minute = n.minute
+        refreshTimeLine()
     }
 
     private fun cast() {
         if (yueJiang < 0) { Toast.makeText(this, "还没点月将哦", Toast.LENGTH_SHORT).show(); return }
         if (diFen < 0) { Toast.makeText(this, "还没点地分哦", Toast.LENGTH_SHORT).show(); return }
         try {
-            val dt = LocalDateTime.parse(etDate.text.toString().trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-            val lunarInput = if (calType == 1) {
-                val m = etLunarMonth.text.toString().toIntOrNull() ?: throw IllegalArgumentException("农历月不正确")
-                val d = etLunarDay.text.toString().toIntOrNull() ?: throw IllegalArgumentException("农历日不正确")
-                Triple(m, d, lunarLeap == 1)
-            } else null
+            val dt = LocalDateTime.of(year, month, day, hour, minute)
             lastQuestion = etQuestion.text.toString()
-            lastResult = Jinkoujue.paipan(dt, yueJiang + 1, diFen + 1, lunarInput)
+            lastResult = Jinkoujue.paipan(dt, yueJiang + 1, diFen + 1, null)
             selected = lastResult!!.selectedIndex
             showResult()
         } catch (e: Exception) {
@@ -198,9 +204,8 @@ class JinkoujueActivity : AppCompatActivity() {
         val r = lastResult ?: return
         resultContainer.removeAllViews()
         resultContainer.visibility = View.VISIBLE
-        val question = lastQuestion.ifEmpty { "输入预测事项" }
+        val question = lastQuestion.ifEmpty { "占测..." }
 
-        // ── 信息表 ──
         val info = card()
         info.addView(infoLine("事项", question, lastQuestion.isEmpty()))
         info.addView(infoLine("日期", "${r.solarDate}　${r.lunarDate}"))
@@ -211,52 +216,11 @@ class JinkoujueActivity : AppCompatActivity() {
         resultContainer.addView(info)
         addGap(14)
 
-        // ── 选中宫三位大卡 ──
         val sel = r.palaces[selected]
-        val big = card(border = true)
-        big.setPadding(dp(14), dp(14), dp(14), dp(14))
-        big.id = View.generateViewId()
-
-        fun bigRow(label: String, build: LinearLayout.() -> Unit): View {
-            val row = LinearLayout(this)
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(0, dp(8), 0, 0)
-            val lb = tv(label, LABEL, 13)
-            lb.layoutParams = LinearLayout.LayoutParams(dp(44), LinearLayout.LayoutParams.WRAP_CONTENT)
-            row.addView(lb)
-            row.build()
-            big.addView(row)
-            return row
-        }
-
-        bigRow("人元") {
-            addView(tv(sel.renYuan, wxColor(Jinkoujue.WXG[sel.renYuan] ?: ""), 26, bold = true, serif = true))
-            addView(tv(" ${sel.renWs}", Color.parseColor("#999999"), 13))
-        }
-        bigRow("贵神") {
-            addView(tv(sel.guiZhi, wxColor(Jinkoujue.WXZ[sel.guiZhi] ?: ""), 26, bold = true, serif = true))
-            addView(tv(sel.guiGan, wxColor(Jinkoujue.WXG[sel.guiGan] ?: ""), 14).apply {
-                setPadding(dp(4), 0, 0, 0) })
-            addView(tv(" ${sel.guiName} ${sel.guiWs}", Color.parseColor("#999999"), 13))
-            if (sel.isYongGui) addView(tv(" 用", RED, 13, bold = true))
-        }
-        bigRow("将神") {
-            addView(tv(sel.jiangZhi, wxColor(Jinkoujue.WXZ[sel.jiangZhi] ?: ""), 26, bold = true, serif = true))
-            addView(tv(sel.jiangGan, wxColor(Jinkoujue.WXG[sel.jiangGan] ?: ""), 14).apply {
-                setPadding(dp(4), 0, 0, 0) })
-            addView(tv(" ${sel.jiangName} ${sel.jiangWs}", Color.parseColor("#999999"), 13))
-            if (sel.isYongJiang) addView(tv(" 用", RED, 13, bold = true))
-        }
-        bigRow("地分") {
-            addView(tv(sel.zhi, wxColor(Jinkoujue.WXZ[sel.zhi] ?: ""), 26, bold = true, serif = true))
-            addView(tv(" ${sel.diFenWs}　月支${r.monthZhi}　${if (r.isDayGui) "昼贵" else "夜贵"}",
-                Color.parseColor("#999999"), 13))
-        }
+        val big = buildBigCard(r, sel)
         resultContainer.addView(big)
         addGap(14)
 
-        // ── 十二宫表 ──
         val tbl = card(border = true)
         tableCard = tbl
         tbl.setPadding(0, dp(8), 0, dp(8))
@@ -276,7 +240,6 @@ class JinkoujueActivity : AppCompatActivity() {
         hint.gravity = Gravity.CENTER
         tbl.addView(hint, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        // ── 重新起课 ──
         addGap(16)
         val reset = tv("重新起课", Color.parseColor("#A8843E"), 13, serif = true)
         reset.gravity = Gravity.CENTER
@@ -286,40 +249,7 @@ class JinkoujueActivity : AppCompatActivity() {
         resultContainer.addView(reset)
     }
 
-    private fun rebuildTable(r: Jinkoujue.Result) {
-        val tbl = tableCard ?: return
-        // 保留表头(0)，移除旧行
-        while (tbl.childCount > 2) tbl.removeViewAt(1)
-        r.palaces.forEachIndexed { i, p ->
-            val isSel = i == selected
-            val row = LinearLayout(this)
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(0, dp(6), 0, dp(6))
-            row.setBackgroundColor(if (isSel) Color.parseColor("#14B0392E") else Color.TRANSPARENT)
-            val cols = listOf(
-                p.zhi + (if (p.isYongGui || p.isYongJiang) "·用" else ""),
-                "${p.guiName}${p.guiZhi}",
-                "${p.jiangName}${p.jiangZhi}",
-                p.renYuan
-            )
-            cols.forEachIndexed { ci, c ->
-                val t = tv(c, if (ci == 0 && isSel) RED else TEXT, if (ci == 0) 15 else 14,
-                    bold = ci == 0 && isSel, serif = ci == 0)
-                t.gravity = Gravity.CENTER
-                row.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            }
-            row.setOnClickListener { selected = i; rebuildTable(r); refreshBigCard(r) }
-            tbl.addView(row, tbl.childCount - 1)
-        }
-    }
-
-    /** 行切换时只重刷三位大卡 */
-    private fun refreshBigCard(r: Jinkoujue.Result) {
-        val old = resultContainer.indexOfChild(resultContainer.getChildAt(1))
-        resultContainer.removeViewAt(1)
-        // 重新生成三位大卡并插回位置 1
-        val sel = r.palaces[selected]
+    private fun buildBigCard(r: Jinkoujue.Result, sel: Jinkoujue.Palace): LinearLayout {
         val big = card(border = true)
         big.setPadding(dp(14), dp(14), dp(14), dp(14))
         fun bigRow(label: String, build: LinearLayout.() -> Unit) {
@@ -345,7 +275,7 @@ class JinkoujueActivity : AppCompatActivity() {
         }
         bigRow("将神") {
             addView(tv(sel.jiangZhi, wxColor(Jinkoujue.WXZ[sel.jiangZhi] ?: ""), 26, bold = true, serif = true))
-            addView(tv(sel.jiangGan, wxColor(Jinkoujue.WXG[sel.guiGan] ?: ""), 14).apply { setPadding(dp(4), 0, 0, 0) })
+            addView(tv(sel.jiangGan, wxColor(Jinkoujue.WXG[sel.jiangGan] ?: ""), 14).apply { setPadding(dp(4), 0, 0, 0) })
             addView(tv(" ${sel.jiangName} ${sel.jiangWs}", Color.parseColor("#999999"), 13))
             if (sel.isYongJiang) addView(tv(" 用", RED, 13, bold = true))
         }
@@ -354,6 +284,38 @@ class JinkoujueActivity : AppCompatActivity() {
             addView(tv(" ${sel.diFenWs}　月支${r.monthZhi}　${if (r.isDayGui) "昼贵" else "夜贵"}",
                 Color.parseColor("#999999"), 13))
         }
-        resultContainer.addView(big, old)
+        return big
+    }
+
+    private fun rebuildTable(r: Jinkoujue.Result) {
+        val tbl = tableCard ?: return
+        while (tbl.childCount > 2) tbl.removeViewAt(1)
+        r.palaces.forEachIndexed { i, p ->
+            val isSel = i == selected
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, dp(6), 0, dp(6))
+            row.setBackgroundColor(if (isSel) Color.parseColor("#14B0392E") else Color.TRANSPARENT)
+            val cols = listOf(
+                p.zhi + (if (p.isYongGui || p.isYongJiang) "·用" else ""),
+                "${p.guiName}${p.guiZhi}",
+                "${p.jiangName}${p.jiangZhi}",
+                p.renYuan
+            )
+            cols.forEachIndexed { ci, c ->
+                val t = tv(c, if (ci == 0 && isSel) RED else TEXT, if (ci == 0) 15 else 14,
+                    bold = ci == 0 && isSel, serif = ci == 0)
+                t.gravity = Gravity.CENTER
+                row.addView(t, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            }
+            row.setOnClickListener {
+                selected = i
+                rebuildTable(r)
+                resultContainer.removeViewAt(1)
+                resultContainer.addView(buildBigCard(r, r.palaces[i]), 1)
+            }
+            tbl.addView(row, tbl.childCount - 1)
+        }
     }
 }

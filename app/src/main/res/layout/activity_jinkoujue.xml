@@ -2,16 +2,16 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#15141B"
+    android:background="#F4F4F6"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="25dp"
-        android:paddingBottom="40dp">
+        android:paddingHorizontal="14dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="30dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,169 +23,281 @@
                 android:id="@+id/btnBack"
                 android:layout_width="38dp"
                 android:layout_height="38dp"
-                android:background="@drawable/bg_back"
+                android:background="@drawable/bg_cell"
                 android:gravity="center"
                 android:text="‹"
-                android:textColor="#FFFFFF"
+                android:textColor="#1C1C1E"
                 android:textSize="24sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="金 口 诀"
+                android:textColor="#1C1C1E"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="serif"
+                android:letterSpacing="0.15" />
+
+            <Space android:layout_width="38dp" android:layout_height="38dp" />
+        </LinearLayout>
+
+        <!-- 男女 / 阳历阴历 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/segSex"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_seg"
+                android:orientation="horizontal"
+                android:padding="4dp" />
+
+            <Space android:layout_width="10dp" android:layout_height="1dp" />
+
+            <LinearLayout
+                android:id="@+id/segCal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_seg"
+                android:orientation="horizontal"
+                android:padding="4dp" />
+        </LinearLayout>
+
+        <!-- 起卦时间 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="16dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="12dp"
                 android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="金 口 诀"
-                    android:textColor="#EFE7D5"
-                    android:textSize="19sp"
-                    android:fontFamily="serif"
-                    android:letterSpacing="0.15" />
+                    android:text="起卦时间"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+
+                <TextView
+                    android:id="@+id/tvSolarLine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#9C9CA3"
+                    android:textSize="13sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnPickTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvLunarShort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#1C1C1E"
+                    android:textSize="16sp"
+                    android:fontFamily="serif" />
+
+                <TextView
+                    android:id="@+id/tvTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#1C1C1E"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="月将地分 · 四位一卦"
-                    android:textColor="#8C8570"
-                    android:textSize="10sp" />
+                    android:layout_marginStart="2dp"
+                    android:text="▾"
+                    android:textColor="#9C9CA3"
+                    android:textSize="12sp" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnNow"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_refresh"
+                android:gravity="center"
+                android:text="↻"
+                android:textColor="#6B6B72"
+                android:textSize="16sp" />
         </LinearLayout>
 
-        <View
-            android:layout_width="42dp"
-            android:layout_height="3dp"
-            android:layout_marginTop="6dp"
-            android:background="#B0392E" />
-
+        <!-- 月将 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_card"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
             android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="月将"
+                android:textColor="#9C9CA3"
+                android:textSize="14sp"
+                android:fontFamily="serif" />
+
+            <GridLayout
+                android:id="@+id/yueJiangGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:columnCount="4" />
+        </LinearLayout>
+
+        <!-- 地分 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="地分"
+                android:textColor="#9C9CA3"
+                android:textSize="14sp"
+                android:fontFamily="serif" />
+
+            <GridLayout
+                android:id="@+id/diFenGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:columnCount="4" />
+        </LinearLayout>
+
+        <!-- 占测 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:paddingHorizontal="18dp"
-            android:paddingVertical="16dp">
+            android:paddingVertical="20dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="起课时间："
-                android:textColor="#2A2620"
-                android:textSize="15sp" />
-
-            <EditText
-                android:id="@+id/etDate"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_edit"
-                android:inputType="datetime"
-                android:paddingHorizontal="10dp"
-                android:singleLine="true"
-                android:textColor="#2A2620"
-                android:textSize="14sp" />
-
-            <LinearLayout
-                android:id="@+id/calChips"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal" />
-
-            <LinearLayout
-                android:id="@+id/lunarRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="月将："
-                    android:textColor="#2A2620"
-                    android:textSize="15sp" />
-
-                <GridLayout
-                    android:id="@+id/yueJiangGrid"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:columnCount="6"
-                    android:useDefaultMargins="false" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="地分："
-                    android:textColor="#2A2620"
-                    android:textSize="15sp" />
-
-                <GridLayout
-                    android:id="@+id/diFenGrid"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:columnCount="6"
-                    android:useDefaultMargins="false" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="预测事项："
-                android:textColor="#2A2620"
-                android:textSize="15sp" />
+                android:text="占测"
+                android:textColor="#1C1C1E"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:fontFamily="serif" />
 
             <EditText
                 android:id="@+id/etQuestion"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_edit"
-                android:hint="输入预测事项（选填）"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:background="@null"
+                android:gravity="end"
+                android:hint="占测..."
                 android:inputType="text"
                 android:maxLength="30"
-                android:paddingHorizontal="10dp"
-                android:singleLine="true"
-                android:textColor="#2A2620"
-                android:textColorHint="#999999"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/btnCast"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_btn_red"
-                android:gravity="center"
-                android:text="起  课"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.15" />
+                android:textColor="#1C1C1E"
+                android:textColorHint="#B9B9C0"
+                android:textSize="15sp" />
         </LinearLayout>
+
+        <!-- 自动保存 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_light"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="16dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="自动保存"
+                    android:textColor="#1C1C1E"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:fontFamily="serif" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="分组  问财 ▾"
+                    android:textColor="#9C9CA3"
+                    android:textSize="13sp"
+                    android:fontFamily="serif" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/swSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <!-- 推演 -->
+        <TextView
+            android:id="@+id/btnCast"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_btn_black"
+            android:gravity="center"
+            android:text="推  演"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:fontFamily="serif"
+            android:letterSpacing="0.3" />
 
         <LinearLayout
             android:id="@+id/resultContainer"
