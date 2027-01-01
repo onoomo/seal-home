@@ -264,11 +264,11 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val sel = r.palaces[selected]
         val c = card()
         c.setPadding(dp(14), dp(4), dp(14), dp(4))
-        c.addView(courseRow("人元", sel.renYuan, null, "", false,
-            Jinkoujue.WXG[sel.renYuan] ?: "", "", sel.renWs))
-        c.addView(hLine(LINE))
         c.addView(courseRow("贵神", sel.guiGan, sel.guiZhi, sel.guiName, sel.isYongGui,
             Jinkoujue.WXG[sel.guiGan] ?: "", Jinkoujue.WXZ[sel.guiZhi] ?: "", sel.guiWs))
+        c.addView(hLine(LINE))
+        c.addView(courseRow("人元", sel.renYuan, null, "", false,
+            Jinkoujue.WXG[sel.renYuan] ?: "", "", sel.renWs))
         c.addView(hLine(LINE))
         c.addView(courseRow("将神", sel.jiangGan, sel.jiangZhi, sel.jiangName, sel.isYongJiang,
             Jinkoujue.WXG[sel.jiangGan] ?: "", Jinkoujue.WXZ[sel.jiangZhi] ?: "", sel.jiangWs))
@@ -327,9 +327,9 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val body = LinearLayout(this)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(dp(5), dp(5), dp(5), dp(6))
-        body.addView(pLine(p.renYuan, null, "", p.renWs, Jinkoujue.WXG[p.renYuan] ?: "", ""))
         body.addView(pLine(p.guiGan, p.guiZhi, p.guiName, p.guiWs,
             Jinkoujue.WXG[p.guiGan] ?: "", Jinkoujue.WXZ[p.guiZhi] ?: ""))
+        body.addView(pLine(p.renYuan, null, "", p.renWs, Jinkoujue.WXG[p.renYuan] ?: "", ""))
         body.addView(pLine(p.jiangGan, p.jiangZhi, p.jiangName, p.jiangWs,
             Jinkoujue.WXG[p.jiangGan] ?: "", Jinkoujue.WXZ[p.jiangZhi] ?: ""))
         body.addView(pLine(null, p.zhi, "", p.diFenWs, "", Jinkoujue.WXZ[p.zhi] ?: ""))
