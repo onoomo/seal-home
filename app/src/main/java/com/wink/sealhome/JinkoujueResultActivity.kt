@@ -178,7 +178,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
             groups.addView(pair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         szRow.addView(groups)
-        szRow.addView(tv(r.xunkong, XK_RED, 12))
+        szRow.addView(tv("[${r.xunkong}]", XK_RED, 12))
         c.addView(szRow)
 
         // 月将行
@@ -401,7 +401,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
 
         val row0 = LinearLayout(this)
         for (z in listOf("巳", "午", "未", "申")) {
-            row0.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()), cellParams(1, dp(98)))
+            row0.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()), cellParams(1, dp(118)))
         }
         grid.addView(row0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
@@ -428,7 +428,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
 
         val row3 = LinearLayout(this)
         for (z in listOf("寅", "丑", "子", "亥")) {
-            row3.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()), cellParams(1, dp(98)))
+            row3.addView(buildGongCell(r, Jinkoujue.ZHI.indexOf(z), pick()), cellParams(1, dp(118)))
         }
         grid.addView(row3, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         card.addView(grid)
