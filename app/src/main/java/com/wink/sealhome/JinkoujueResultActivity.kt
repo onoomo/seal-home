@@ -134,16 +134,16 @@ class JinkoujueResultActivity : AppCompatActivity() {
         row.addView(View(this), LinearLayout.LayoutParams(0, 0, 0.55f))
         val ganSlot = LinearLayout(this)
         ganSlot.gravity = Gravity.CENTER
-        if (gan != null) ganSlot.addView(tv(gan, wxColor(Jinkoujue.WXG[gan] ?: ""), 30))
-        ganSlot.layoutParams = LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.WRAP_CONTENT)
+        if (gan != null) ganSlot.addView(tv(gan, wxColor(Jinkoujue.WXG[gan] ?: ""), 38))
+        ganSlot.layoutParams = LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT)
         row.addView(ganSlot)
         val zhiSlot = LinearLayout(this)
         zhiSlot.gravity = Gravity.CENTER
-        if (zhi != null) zhiSlot.addView(tv(zhi, wxColor(wxZhi), 30))
-        zhiSlot.layoutParams = LinearLayout.LayoutParams(dp(52), LinearLayout.LayoutParams.WRAP_CONTENT)
+        if (zhi != null) zhiSlot.addView(tv(zhi, wxColor(wxZhi), 38))
+        zhiSlot.layoutParams = LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT)
         row.addView(zhiSlot)
         if (!name.isNullOrBlank()) {
-            val n = tv(name, INK, 16)
+            val n = tv(name, INK, 19)
             n.setPadding(dp(6), 0, 0, 0)
             row.addView(n)
         }
@@ -160,9 +160,9 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val right = LinearLayout(this)
         right.orientation = LinearLayout.HORIZONTAL
         right.gravity = Gravity.CENTER_VERTICAL
-        right.addView(tv(st, GRAY, 15))
-        right.addView(tv(" " + wxZhi, wxColor(wxZhi), 16))
-        right.addView(tv(" $ws", INK, 16))
+        right.addView(tv(st, GRAY, 17))
+        right.addView(tv(" " + wxZhi, wxColor(wxZhi), 19))
+        right.addView(tv(" $ws", INK, 19))
         row.addView(right)
         return row
     }
@@ -347,15 +347,15 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val info = card()
         info.addView(infoRow("四值") {
             r.siZhu.forEachIndexed { i, gz ->
-                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 30)
-                g.setPadding(dp(if (i == 0) 14 else 20), 0, 0, 0)
+                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 36)
+                g.setPadding(dp(if (i == 0) 14 else 30), 0, 0, 0)
                 addView(g)
-                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 30))
+                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 36))
             }
             addView(tv(" [${r.xunkong}空]", GRAY, 15))
         })
         info.addView(hLine())
-        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 30)) })
+        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 36)) })
         resultContainer.addView(info)
         addGap(14)
 
