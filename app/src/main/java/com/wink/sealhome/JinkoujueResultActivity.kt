@@ -343,31 +343,19 @@ class JinkoujueResultActivity : AppCompatActivity() {
         val r = lastResult ?: return
         resultContainer.removeAllViews()
 
-        // ── 信息卡 ──
+        // ── 信息卡（原版两行式：四值 / 月将） ──
         val info = card()
-        info.addView(infoRow("公历") {
-            addView(tv(String.format("%04d-%02d-%02d %02d:%02d", year, month, day, hour, minute), INK, 19))
-        })
-        info.addView(hLine())
-        info.addView(infoRow("农历") {
-            val lun = LunarCalendar.fromDateTime(LocalDateTime.of(year, month, day, hour, minute))
-            val leap = if (lun.isLeap) "闰" else ""
-            val ycn = lun.year.toString().map { CN_NUM[it.toString().toInt()] }.joinToString("")
-            addView(tv("${leap}${ycn}年${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}", INK, 19))
-            addView(tv(" " + lun.hourZhi + "时", RED, 19))
-        })
-        info.addView(hLine())
         info.addView(infoRow("四值") {
-            r.siZhu.forEach { gz ->
-                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 24)
-                g.setPadding(dp(10), 0, 0, 0)
+            r.siZhu.forEachIndexed { i, gz ->
+                val g = tv(gz[0].toString(), wxColor(Jinkoujue.WXG[gz[0].toString()] ?: ""), 30)
+                g.setPadding(dp(if (i == 0) 14 else 20), 0, 0, 0)
                 addView(g)
-                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 24))
+                addView(tv(gz[1].toString(), wxColor(Jinkoujue.WXZ[gz[1].toString()] ?: ""), 30))
             }
-            addView(tv("　[${r.xunkong}空]", RED, 13))
+            addView(tv(" [${r.xunkong}空]", GRAY, 15))
         })
         info.addView(hLine())
-        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 24)) })
+        info.addView(infoRow("月将") { addView(tv(r.yueJiang, BLUE, 30)) })
         resultContainer.addView(info)
         addGap(14)
 
