@@ -14,7 +14,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".QiduwengResultActivity" android:exported="false" />
         <activity android:name=".QiduwengActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".JinkoujueResultActivity" android:exported="false" />
         <activity android:name=".JinkoujueActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
