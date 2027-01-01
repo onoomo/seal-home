@@ -29,8 +29,6 @@ class QiduwengActivity : AppCompatActivity() {
     private var mode = 0              // 0基本盘 1随机盘
     private var selYong = "土"        // 随机盘手选用（五行）
     private var selTi = "卯"          // 随机盘手选体（地支）
-    private var selYong = "土"        // 随机盘手选用（五行）
-    private var selTi = "卯"          // 随机盘手选体（地支）
     private var year = 0; private var month = 0; private var day = 0
     private var hour = 0; private var minute = 0
 
@@ -154,17 +152,6 @@ class QiduwengActivity : AppCompatActivity() {
             if (mode == 1) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.tvYong).text = selYong
         findViewById<TextView>(R.id.tvTi).text = selTi
-    }
-
-    private fun setMode(m: Int) {
-        mode = m
-        if (m == 1) {
-            val rnd = Random()
-            hour = rnd.nextInt(24); minute = rnd.nextInt(60)
-            findViewById<TextView>(R.id.tvTime).text = "%d年%d月%d日 %02d:%02d".format(year, month, day, hour, minute)
-        }
-        findViewById<View>(R.id.yongTiCard).visibility = if (m == 1) View.VISIBLE else View.GONE
-        refreshAll()
     }
 
     private fun cast() {
