@@ -62,12 +62,12 @@ object LunarCalendar {
     // LUNAR_INFO 覆盖 1900..2100。紫微远期大限(112岁+)会越过 2100，
     // 这里统一 clamp 到表内边界，避免数组越界崩溃（远期分界日取 2100 年近似值，不影响正常年份）。
     private fun lunarInfo(y: Int): Int = LUNAR_INFO[y.coerceIn(1900, 2100) - 1900]
-    private fun leapMonth(y: Int) = lunarInfo(y) and 0xf
-    private fun leapDays(y: Int): Int {
+    fun leapMonth(y: Int) = lunarInfo(y) and 0xf
+    fun leapDays(y: Int): Int {
         if (leapMonth(y) == 0) return 0
         return if (lunarInfo(y) and 0x10000 != 0) 30 else 29
     }
-    private fun monthDays(y: Int, m: Int): Int =
+    fun monthDays(y: Int, m: Int): Int =
         if (lunarInfo(y) and (0x10000 shr m) != 0) 30 else 29
 
     private fun yearDays(y: Int): Int {

@@ -10,6 +10,12 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.Spinner
+import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.AdapterView
+import android.app.AlertDialog
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDateTime
@@ -27,6 +33,7 @@ class XiaoqimenActivity : AppCompatActivity() {
     private var hour = 12
 
     private var year = 0; private var month = 0; private var day = 0
+    private var lunarYear = 0; private var lunarMonth = 1; private var lunarDay = 1; private var lunarLeap = false
 
     private val MONTH_CN = arrayOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
     private val CN_NUM = arrayOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
@@ -85,13 +92,20 @@ class XiaoqimenActivity : AppCompatActivity() {
         val lun = LunarCalendar.fromDateTime(LocalDateTime.of(year, month, day, hour, 0))
         val leap = if (lun.isLeap) "闰" else ""
         tvLunarShort.text = "${leap}${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}"
-        tvSolarLine.text = "公历 ${String.format("%04d-%02d-%02d", year, month, day)} · ${hZhi}时"
+        tvSolarLine.text = if (calType == 0) {
+            "公历 ${String.format("%04d-%02d-%02d", year, month, day)} · ${hZhi}时"
+        } else {
+            val lp = if (lunarLeap) "闰" else ""
+            "农历 ${lunarYear}年 ${lp}${lunarMonth}月${dayCn(lunarDay)} · ${hZhi}时（点选修改）"
+        }
     }
 
     private fun resetToNow() {
         val n = LocalDateTime.now()
         year = n.year; month = n.monthValue; day = n.dayOfMonth
         hour = n.hour
+        val lun = LunarCalendar.fromDateTime(n)
+        lunarYear = lun.year; lunarMonth = lun.month; lunarDay = lun.day; lunarLeap = lun.isLeap
         refreshTimeLine()
     }
 
@@ -119,10 +133,14 @@ class XiaoqimenActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnNow).setOnClickListener { resetToNow(); refreshAll() }
         findViewById<View>(R.id.btnPickTime).setOnClickListener {
-            android.app.DatePickerDialog(this, { _, y, m, d ->
-                year = y; month = m + 1; day = d
-                refreshTimeLine()
-            }, year, month - 1, day).show()
+            if (calType == 0) {
+                android.app.DatePickerDialog(this, { _, y, m, d ->
+                    year = y; month = m + 1; day = d
+                    refreshTimeLine()
+                }, year, month - 1, day).show()
+            } else {
+                showLunarPicker()
+            }
         }
         findViewById<View>(R.id.btnCast).setOnClickListener { cast() }
     }
@@ -133,13 +151,87 @@ class XiaoqimenActivity : AppCompatActivity() {
                 .putExtra("year", year).putExtra("month", month).putExtra("day", day)
                 .putExtra("hour", hour).putExtra("calType", calType)
             if (calType == 1) {
-                val lun = LunarCalendar.fromDateTime(LocalDateTime.of(year, month, day, hour, 0))
-                intent.putExtra("lunarYear", lun.year).putExtra("lunarMonth", lun.month)
-                    .putExtra("lunarDay", lun.day).putExtra("lunarLeap", lun.isLeap)
+                intent.putExtra("lunarYear", lunarYear).putExtra("lunarMonth", lunarMonth)
+                    .putExtra("lunarDay", lunarDay).putExtra("lunarLeap", lunarLeap)
             }
             startActivity(intent)
         } catch (e: Exception) {
             Toast.makeText(this, "排盘失败：${e.message}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun showLunarPicker() {
+        val years = (1900..2100).toList()
+        val wrap = LinearLayout(this)
+        wrap.orientation = LinearLayout.VERTICAL
+        wrap.setPadding(dp(24), dp(20), dp(24), dp(8))
+
+        val spYear = Spinner(this)
+        val spMonth = Spinner(this)
+        val spDay = Spinner(this)
+        val cbLeap = CheckBox(this); cbLeap.text = "闰月"
+
+        fun fillDay(m: Int, leap: Boolean) {
+            val md = LunarCalendar.monthDays(lunarYear, m) + if (leap && LunarCalendar.leapDays(lunarYear) > 0) 0 else 0
+            val maxDay = if (leap) LunarCalendar.leapDays(lunarYear) else LunarCalendar.monthDays(lunarYear, m)
+            val days = (1..maxDay.coerceAtLeast(30)).toList()
+            val arr = days.map { dayCn(it) }
+            spDay.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, arr)
+            spDay.setSelection((lunarDay - 1).coerceIn(0, arr.size - 1))
+        }
+        fun syncLeap(m: Int) {
+            val lm = LunarCalendar.leapMonth(lunarYear)
+            cbLeap.isEnabled = lm == m && lm > 0
+            cbLeap.text = if (lm == m && lm > 0) "闰${MONTH_CN[(m - 1 + 12) % 12]}月" else "该年无闰月"
+        }
+
+        spYear.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, years.map { "${it}年" })
+        spYear.setSelection((lunarYear - 1900).coerceIn(0, years.size - 1))
+        spMonth.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, MONTH_CN.map { "${it}月" })
+        spMonth.setSelection((lunarMonth - 1).coerceIn(0, 11))
+        fillDay(lunarMonth, lunarLeap)
+        syncLeap(lunarMonth)
+        cbLeap.isChecked = lunarLeap
+
+        val onYearMonth = { _: AdapterView<*>, _: View, pos: Int, _: Long ->
+            lunarYear = years[spYear.selectedItemPosition.coerceAtMost(years.size - 1)]
+            val m = spMonth.selectedItemPosition + 1
+            syncLeap(m)
+            if (!cbLeap.isEnabled) cbLeap.isChecked = false
+            fillDay(m, cbLeap.isChecked)
+        }
+        spYear.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
+            override fun onNothingSelected(p: AdapterView<*>) {}
+        }
+        spMonth.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
+            override fun onNothingSelected(p: AdapterView<*>) {}
+        }
+        cbLeap.setOnCheckedChangeListener { _, checked -> fillDay(spMonth.selectedItemPosition + 1, checked) }
+
+        val row1 = LinearLayout(this); row1.orientation = LinearLayout.HORIZONTAL
+        val lp1 = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f); lp1.rightMargin = dp(8)
+        row1.addView(spYear, lp1)
+        row1.addView(spMonth, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        wrap.addView(row1)
+        val row2 = LinearLayout(this); row2.orientation = LinearLayout.HORIZONTAL
+        val lp2 = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f); lp2.rightMargin = dp(8)
+        row2.addView(spDay, lp2)
+        row2.addView(cbLeap, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        wrap.addView(row2, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+
+        AlertDialog.Builder(this)
+            .setTitle("选农历日期")
+            .setView(wrap)
+            .setPositiveButton("确定") { _, _ ->
+                lunarYear = years[spYear.selectedItemPosition.coerceAtMost(years.size - 1)]
+                lunarMonth = spMonth.selectedItemPosition + 1
+                lunarDay = spDay.selectedItemPosition + 1
+                lunarLeap = cbLeap.isChecked && cbLeap.isEnabled
+                refreshTimeLine()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 }
