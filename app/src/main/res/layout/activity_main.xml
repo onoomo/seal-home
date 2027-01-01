@@ -115,6 +115,11 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <!-- 新章扩展位：把下面注释打开，id 顺延（seal6/seal7…），MainActivity.seals 同步加即可
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1">
             <include
                 android:id="@+id/seal6"
@@ -123,6 +128,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal" />
         </FrameLayout>
+        -->
     </LinearLayout>
 
     <Space
