@@ -157,7 +157,7 @@ class QiduwengActivity : AppCompatActivity() {
         big.setPadding(dp(40), dp(18), dp(40), dp(18))
         big.gravity = Gravity.CENTER_HORIZONTAL
 
-        fun bigRow(prefix: String, main: TextView, state: String): View {
+        fun bigRow(prefix: String, main: View, state: String): View {
             val row = LinearLayout(this)
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
@@ -166,7 +166,6 @@ class QiduwengActivity : AppCompatActivity() {
             lb.layoutParams = LinearLayout.LayoutParams(dp(38), LinearLayout.LayoutParams.WRAP_CONTENT)
             row.addView(lb)
             row.addView(View(this), LinearLayout.LayoutParams(dp(6), 0))
-            main.gravity = Gravity.CENTER
             row.addView(main)
             row.addView(View(this), LinearLayout.LayoutParams(dp(6), 0))
             val st = tv(state, Color.parseColor("#999999"), 15)
