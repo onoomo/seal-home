@@ -1,5 +1,6 @@
 package com.wink.sealhome
 
+import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -15,14 +16,14 @@ object Ziwei {
     // 命宫定位后十二宫名，命宫起逆布
     val GONG_NAMES = arrayOf("命宫", "兄弟", "夫妻", "子女", "财帛", "疾厄", "迁移", "交友", "官禄", "田宅", "福德", "父母")
 
-    // 命主（年支）：子贪 丑禄 亥禄 寅禄 戌禄 卯曲 酉曲 巳武 未武 辰廉 申廉 午破
+    // 命主（年支）
     private val MING_ZHU = mapOf(
         "子" to "贪狼", "丑" to "禄存", "亥" to "禄存", "寅" to "禄存", "戌" to "禄存",
         "卯" to "文曲", "酉" to "文曲", "巳" to "武曲", "未" to "武曲",
         "辰" to "廉贞", "申" to "廉贞", "午" to "破军"
     )
 
-    // 身主（年支）：子火 午铃 丑相 未相 寅梁 申梁 卯同 酉同 辰昌 戌昌 巳机 亥机
+    // 身主（年支）
     private val SHEN_ZHU = mapOf(
         "子" to "火星", "午" to "铃星", "丑" to "天相", "未" to "天相",
         "寅" to "天梁", "申" to "天梁", "卯" to "天同", "酉" to "天同",
@@ -42,8 +43,8 @@ object Ziwei {
 
     data class Palace(
         val zhi: String,
-        val gongName: String,
-        val isBody: Boolean,
+        var gongName: String,
+        var isBody: Boolean,
         val ganzhi: String,
         val stars: MutableList<Star> = mutableListOf()
     )
@@ -88,15 +89,15 @@ object Ziwei {
 
         // ---- 宫干支（五虎遁，寅宫起）----
         val WH = mapOf("甲" to "丙", "己" to "丙", "乙" to "戊", "庚" to "戊", "丙" to "庚", "辛" to "庚", "丁" to "壬", "壬" to "壬", "戊" to "甲", "癸" to "甲")
-        val mStart = ganIdx(WH[yearGan] ?: "丙")
+        val mStart = com.wink.sealhome.engine.Jinkoujue.GAN.indexOf(WH[yearGan] ?: "丙")
         val pal = Array(12) { i ->
-            val gan = GAN[(mStart + ((i - 2 + 12) % 12)) % 10]
+            val gan = com.wink.sealhome.engine.Jinkoujue.GAN[(mStart + ((i - 2 + 12) % 12)) % 10]
             Palace(ZHI[i], "", false, gan + ZHI[i])
         }
 
         // ---- 五行局：命宫干支纳音 ----
-        val g = ganIdx(pal[ming].ganzhi[0].toString())
-        val z = zhiIdx(pal[ming].ganzhi[1].toString())
+        val g = com.wink.sealhome.engine.Jinkoujue.GAN.indexOf(pal[ming].ganzhi[0].toString())
+        val z = ZHI.indexOf(pal[ming].ganzhi[1].toString())
         var gz60 = 0
         for (k in 0 until 60) if (k % 10 == g && k % 12 == z) { gz60 = k; break }
         val NAYIN = arrayOf(
@@ -109,7 +110,7 @@ object Ziwei {
         val juName = "${ny.takeLast(1)}${listOf("", "", "二", "三", "四", "五", "六")[juShu]}局"
 
         // ---- 紫微 + 十四主星 ----
-        val ziwei = zhiIdx(ziweiPos(juShu, d))
+        val ziwei = ZHI.indexOf(ziweiPos(juShu, d))
         put(pal, ziwei, Star("紫微", "主"))
         put(pal, ziwei + 1, Star("天机", "主"))
         put(pal, ziwei + 3, Star("太阳", "主"))
@@ -128,14 +129,14 @@ object Ziwei {
 
         // ---- 年干系 ----
         val luCun = mapOf("甲" to "寅", "乙" to "卯", "丙" to "巳", "丁" to "午", "戊" to "巳", "己" to "午", "庚" to "申", "辛" to "酉", "壬" to "亥", "癸" to "子")[yearGan]!!
-        put(pal, zhiIdx(luCun), Star("禄存", "吉"))
-        put(pal, zhiIdx(luCun) + 1, Star("擎羊", "煞"))
-        put(pal, zhiIdx(luCun) + 11, Star("陀罗", "煞"))
+        put(pal, ZHI.indexOf(luCun), Star("禄存", "吉"))
+        put(pal, ZHI.indexOf(luCun) + 1, Star("擎羊", "煞"))
+        put(pal, ZHI.indexOf(luCun) + 11, Star("陀罗", "煞"))
         // 魁钺（全书歌诀：甲戊庚丑未 乙己子申 辛年午寅 壬癸卯巳 丙丁亥酉）
         val kui = mapOf("甲" to "丑", "乙" to "子", "丙" to "亥", "丁" to "亥", "戊" to "丑", "己" to "子", "庚" to "丑", "辛" to "午", "壬" to "卯", "癸" to "卯")[yearGan]!!
         val yue = mapOf("甲" to "未", "乙" to "申", "丙" to "酉", "丁" to "酉", "戊" to "未", "己" to "申", "庚" to "未", "辛" to "子", "壬" to "巳", "癸" to "巳")[yearGan]!!
-        put(pal, zhiIdx(kui), Star("天魁", "吉"))
-        put(pal, zhiIdx(yue), Star("天钺", "吉"))
+        put(pal, ZHI.indexOf(kui), Star("天魁", "吉"))
+        put(pal, ZHI.indexOf(yue), Star("天钺", "吉"))
 
         // ---- 时/月系 ----
         put(pal, 10 - hIdx, Star("文昌", "吉"))            // 戌起逆数生时
@@ -200,18 +201,16 @@ object Ziwei {
         val dayGZ = gz(dayIdx)
         val dayGanIdx = ((dayIdx % 10) + 10) % 10
         val shiStart = (dayGanIdx % 5) * 2
-        val hourGZ = GAN[(shiStart + hIdx) % 10] + hZhi
+        val hourGZ = com.wink.sealhome.engine.Jinkoujue.GAN[(shiStart + hIdx) % 10] + hZhi
         val yearGZ = gz(yearGzIdx)
         val mb = ZHI[(2 + (m - 1)) % 12]
-        val monthGZ = GAN[(mStart + ((zhiIdx(mb) - 2 + 12) % 12)) % 10] + mb
+        val monthGZ = com.wink.sealhome.engine.Jinkoujue.GAN[(mStart + ((ZHI.indexOf(mb) - 2 + 12) % 12)) % 10] + mb
 
         return Result(yearGZ, monthGZ, dayGZ, hourGZ, lm, ld, leap, hZhi,
             ming, shen, juShu, juName, MING_ZHU[yearZhi] ?: "", SHEN_ZHU[yearZhi] ?: "", pal.toList())
     }
 
     private fun gz(i: Int): String = GAN[((i % 10) + 10) % 10] + ZHI[((i % 12) + 12) % 12]
-    private fun zhiIdx(z: String) = ZHI.indexOf(z)
-    private fun ganIdx(g: String) = GAN.indexOf(g)
 
     private fun put(pal: Array<Palace>, idx: Int, s: Star) {
         pal[((idx % 12) + 12) % 12].stars.add(s)
