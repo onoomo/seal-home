@@ -14,6 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.util.LunarCalendar
+import android.app.AlertDialog
 import java.time.LocalDateTime
 import java.util.Random
 
@@ -26,6 +27,8 @@ class QiduwengActivity : AppCompatActivity() {
     private lateinit var etQuestion: EditText
 
     private var mode = 0              // 0基本盘 1随机盘
+    private var selYong = "土"        // 随机盘手选用（五行）
+    private var selTi = "卯"          // 随机盘手选体（地支）
     private var year = 0; private var month = 0; private var day = 0
     private var hour = 0; private var minute = 0
 
@@ -97,7 +100,7 @@ class QiduwengActivity : AppCompatActivity() {
                     val rnd = Random()
                     hour = rnd.nextInt(24); minute = rnd.nextInt(60)
                 }
-                refreshAll()
+                buildYongTiCard()
             }
         }
         refreshAll()
@@ -113,6 +116,54 @@ class QiduwengActivity : AppCompatActivity() {
             }, year, month - 1, day).show()
         }
         findViewById<View>(R.id.btnCast).setOnClickListener { cast() }
+
+        buildYongTiCard()
+    }
+
+    private val GRAYV = Color.parseColor("#9C9CA3")
+
+    /** 随机盘模式下显示「用/体」手选卡（易学工具图1同款） */
+    private fun buildYongTiCard() {
+        val holder = findViewById<LinearLayout>(R.id.yongTiHolder)
+        holder.removeAllViews()
+        if (mode != 1) return
+        val card = LinearLayout(this)
+        card.orientation = LinearLayout.VERTICAL
+        card.setBackgroundResource(R.drawable.bg_card_light)
+        card.setPadding(dp(18), dp(4), dp(18), dp(4))
+
+        fun row(label: String, value: String, onPick: () -> Unit): View {
+            val r = LinearLayout(this)
+            r.orientation = LinearLayout.HORIZONTAL
+            r.gravity = Gravity.CENTER_VERTICAL
+            r.setPadding(0, dp(14), 0, dp(14))
+            val lb = tv(label, INK, 17, bold = true)
+            lb.layoutParams = LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT)
+            r.addView(lb)
+            r.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f))
+            r.addView(tv(value, INK, 17))
+            r.addView(tv(" ▾", GRAYV, 13))
+            r.setOnClickListener { onPick() }
+            return r
+        }
+        val wxList = arrayOf("水", "火", "木", "金", "土")
+        val zhiList = arrayOf("子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥")
+        card.addView(row("用", selYong) {
+            AlertDialog.Builder(this).setTitle("选择用（五行）")
+                .setItems(wxList) { _, w -> selYong = wxList[w]; buildYongTiCard() }.show()
+        })
+        card.addView(hLine())
+        card.addView(row("体", selTi) {
+            AlertDialog.Builder(this).setTitle("选择体（地支）")
+                .setItems(zhiList) { _, w -> selTi = zhiList[w]; buildYongTiCard() }.show()
+        })
+        holder.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+    }
+
+    private fun hLine(): View {
+        val v = View(this)
+        v.setBackgroundColor(Color.parseColor("#E8E8EA"))
+        return v
     }
 
     private fun cast() {
@@ -121,8 +172,10 @@ class QiduwengActivity : AppCompatActivity() {
             hour = rnd.nextInt(24); minute = rnd.nextInt(60)
         }
         val dt = LocalDateTime.of(year, month, day, hour, minute)
-        startActivity(Intent(this, QiduwengResultActivity::class.java)
+        val intent = Intent(this, QiduwengResultActivity::class.java)
             .putExtra("dt", dt.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
-            .putExtra("question", etQuestion.text.toString()))
+            .putExtra("question", etQuestion.text.toString())
+        if (mode == 1) intent.putExtra("manualTi", selTi).putExtra("manualYong", selYong)
+        startActivity(intent)
     }
 }

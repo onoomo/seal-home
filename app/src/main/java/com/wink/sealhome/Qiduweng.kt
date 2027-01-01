@@ -167,4 +167,25 @@ object Qiduweng {
             plate = plate, process = process
         )
     }
+
+
+    /** 随机盘：手动指定体（地支）与用（五行星），起卦时间仍用于四柱/信息展示 */
+    fun paipanManual(dt: LocalDateTime, tiZhiSel: String, yongWxSel: String): Result {
+        val base = paipan(dt)
+        val tiWx = DIZHI_WUXING[tiZhiSel] ?: base.tiWx
+        val yongWx = yongWxSel
+        val tiState = wangXiang(tiWx, base.yueLingWx)
+        val yongState = wangXiang(yongWx, base.yueLingWx)
+        val (relation, relationDesc) = tiYong(tiWx, yongWx)
+        val sum = "体${tiZhiSel}${tiWx}${tiState}，用${yongWx}星${yongState}，$relation"
+        val process = base.process.mapIndexed { idx, line ->
+            if (idx == 4) "体：${tiZhiSel}${tiWx}（手动指定），用：${yongWx}星（${STAR_ALIAS[yongWx]}）" else line
+        }
+        return base.copy(
+            tiZhi = tiZhiSel, tiWx = tiWx, tiState = tiState,
+            yongXing = yongWx, yongState = yongState,
+            relation = relation, relationDesc = relationDesc, summary = sum,
+            process = process, ju = base.ju + "（手动指定体用）"
+        )
+    }
 }

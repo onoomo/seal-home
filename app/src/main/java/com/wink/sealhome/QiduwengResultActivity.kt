@@ -87,7 +87,10 @@ class QiduwengResultActivity : AppCompatActivity() {
             val dt = LocalDateTime.parse(dtText, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
             year = dt.year; month = dt.monthValue; day = dt.dayOfMonth
             hour = dt.hour; minute = dt.minute
-            lastResult = Qiduweng.paipan(dt)
+            val manualTi = intent.getStringExtra("manualTi")
+            val manualYong = intent.getStringExtra("manualYong")
+            lastResult = if (manualTi != null && manualYong != null)
+                Qiduweng.paipanManual(dt, manualTi, manualYong) else Qiduweng.paipan(dt)
         } catch (e: Exception) {
             Toast.makeText(this, "排盘失败：${e.message}", Toast.LENGTH_SHORT).show()
             finish(); return
@@ -177,6 +180,28 @@ class QiduwengResultActivity : AppCompatActivity() {
         arrow.gravity = Gravity.CENTER
         big.addView(arrow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2); bottomMargin = dp(2) })
         big.addView(stateRow(r.tiState, r.tiZhi, wxColor(r.tiWx), 1))
+
+        // 结论行：大吉/吉/凶（左右细线夹红字）
+        val verdict = when (r.relation) {
+            "用生体" -> "大吉"
+            "比和" -> "吉"
+            "体克用" -> "吉"
+            "体生用" -> "凶"
+            else -> "凶"
+        }
+        val vRow = LinearLayout(this)
+        vRow.orientation = LinearLayout.HORIZONTAL
+        vRow.gravity = Gravity.CENTER
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(20)
+        val l1 = View(this)
+        l1.setBackgroundColor(Color.parseColor("#E8E8EA"))
+        vRow.addView(l1, LinearLayout.LayoutParams(0, dp(1), 1f))
+        vRow.addView(tv("  $verdict  ", RED, 24, bold = true))
+        val l2 = View(this)
+        l2.setBackgroundColor(Color.parseColor("#E8E8EA"))
+        vRow.addView(l2, LinearLayout.LayoutParams(0, dp(1), 1f))
+        big.addView(vRow, lp)
         resultContainer.addView(big)
         addGap(14)
 
