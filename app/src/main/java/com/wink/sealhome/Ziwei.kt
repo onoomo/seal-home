@@ -1,5 +1,6 @@
 package com.wink.sealhome
 
+import com.wink.sealhome.engine.Jinkoujue
 import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -89,14 +90,14 @@ object Ziwei {
 
         // ---- 宫干支（五虎遁，寅宫起）----
         val WH = mapOf("甲" to "丙", "己" to "丙", "乙" to "戊", "庚" to "戊", "丙" to "庚", "辛" to "庚", "丁" to "壬", "壬" to "壬", "戊" to "甲", "癸" to "甲")
-        val mStart = com.wink.sealhome.engine.Jinkoujue.GAN.indexOf(WH[yearGan] ?: "丙")
+        val mStart = Jinkoujue.GAN.indexOf(WH[yearGan] ?: "丙")
         val pal = Array(12) { i ->
-            val gan = com.wink.sealhome.engine.Jinkoujue.GAN[(mStart + ((i - 2 + 12) % 12)) % 10]
+            val gan = Jinkoujue.GAN[(mStart + ((i - 2 + 12) % 12)) % 10]
             Palace(ZHI[i], "", false, gan + ZHI[i])
         }
 
         // ---- 五行局：命宫干支纳音 ----
-        val g = com.wink.sealhome.engine.Jinkoujue.GAN.indexOf(pal[ming].ganzhi[0].toString())
+        val g = Jinkoujue.GAN.indexOf(pal[ming].ganzhi[0].toString())
         val z = ZHI.indexOf(pal[ming].ganzhi[1].toString())
         var gz60 = 0
         for (k in 0 until 60) if (k % 10 == g && k % 12 == z) { gz60 = k; break }
@@ -201,10 +202,10 @@ object Ziwei {
         val dayGZ = gz(dayIdx)
         val dayGanIdx = ((dayIdx % 10) + 10) % 10
         val shiStart = (dayGanIdx % 5) * 2
-        val hourGZ = com.wink.sealhome.engine.Jinkoujue.GAN[(shiStart + hIdx) % 10] + hZhi
+        val hourGZ = Jinkoujue.GAN[(shiStart + hIdx) % 10] + hZhi
         val yearGZ = gz(yearGzIdx)
         val mb = ZHI[(2 + (m - 1)) % 12]
-        val monthGZ = com.wink.sealhome.engine.Jinkoujue.GAN[(mStart + ((ZHI.indexOf(mb) - 2 + 12) % 12)) % 10] + mb
+        val monthGZ = Jinkoujue.GAN[(mStart + ((ZHI.indexOf(mb) - 2 + 12) % 12)) % 10] + mb
 
         return Result(yearGZ, monthGZ, dayGZ, hourGZ, lm, ld, leap, hZhi,
             ming, shen, juShu, juName, MING_ZHU[yearZhi] ?: "", SHEN_ZHU[yearZhi] ?: "", pal.toList())
