@@ -36,5 +36,8 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
             }
         }
+        findViewById<TextView>(R.id.btnSettings).setOnClickListener {
+            Toast.makeText(this, "设置（预览，未接功能）", Toast.LENGTH_SHORT).show()
+        }
     }
 }

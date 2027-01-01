@@ -5,16 +5,32 @@
     android:orientation="vertical"
     android:background="#15141B">
 
-    <TextView
-        android:id="@+id/tvSubtitle"
-        android:layout_width="wrap_content"
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="36dp"
-        android:text="一 章 一 卦 · 择 一 而 问"
-        android:textColor="#6B6455"
-        android:textSize="11sp"
-        android:letterSpacing="0.2" />
+        android:layout_marginTop="28dp">
+
+        <TextView
+            android:id="@+id/tvSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="一 章 一 卦 · 择 一 而 问"
+            android:textColor="#6B6455"
+            android:textSize="11sp"
+            android:letterSpacing="0.2" />
+
+        <TextView
+            android:id="@+id/btnSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:padding="8dp"
+            android:text="设置"
+            android:textColor="#8C8570"
+            android:textSize="13sp" />
+    </FrameLayout>
 
     <View
         android:layout_width="42dp"
