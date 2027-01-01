@@ -397,7 +397,7 @@ class JinkoujueActivity : AppCompatActivity() {
             val lun = LunarCalendar.fromDateTime(LocalDateTime.of(year, month, day, hour, minute))
             val leap = if (lun.isLeap) "闰" else ""
             val ycn = lun.year.toString().map { CN_NUM[it.toString().toInt()] }.joinToString("")
-            addView(tv("二〇二六年".let { "" } + "$leap$ycn年${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}", INK, 19))
+            addView(tv("${leap}${ycn}年${MONTH_CN[(lun.month - 1 + 12) % 12]}月${dayCn(lun.day)}", INK, 19))
             addView(tv(" " + lun.hourZhi + "时", RED, 19))
         })
         info.addView(hLine())
