@@ -2,6 +2,7 @@ package com.wink.sealhome
 
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -36,7 +37,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
             }
         }
-        findViewById<TextView>(R.id.btnSettings).setOnClickListener {
+        findViewById<View>(R.id.btnSettings).setOnClickListener {
             Toast.makeText(this, "设置（预览，未接功能）", Toast.LENGTH_SHORT).show()
         }
     }

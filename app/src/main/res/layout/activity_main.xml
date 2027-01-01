@@ -8,7 +8,9 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp">
+        android:layout_marginTop="12dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp">
 
         <TextView
             android:id="@+id/tvSubtitle"
@@ -20,68 +22,61 @@
             android:textSize="11sp"
             android:letterSpacing="0.2" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btnSettings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="16dp"
-            android:padding="8dp"
-            android:text="设置"
-            android:textColor="#8C8570"
-            android:textSize="13sp" />
+            android:padding="2dp"
+            android:contentDescription="设置"
+            android:src="@drawable/ic_settings" />
     </FrameLayout>
 
-    <View
-        android:layout_width="42dp"
-        android:layout_height="3dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="10dp"
-        android:background="#B0392E" />
-
-    <!-- 第一排：4 枚圆章 -->
-    <LinearLayout
+    <!-- 五枚圆章：4 列网格，金口诀落小六壬下方 -->
+    <GridLayout
+        android:id="@+id/sealGrid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
-        android:orientation="horizontal"
-        android:gravity="center_horizontal">
+        android:layout_marginTop="18dp"
+        android:columnCount="4"
+        android:useDefaultMargins="false">
 
         <include
             android:id="@+id/seal1"
-            layout="@layout/item_seal" />
+            layout="@layout/item_seal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal" />
         <include
             android:id="@+id/seal2"
             layout="@layout/item_seal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp" />
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal" />
         <include
             android:id="@+id/seal3"
             layout="@layout/item_seal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp" />
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal" />
         <include
             android:id="@+id/seal4"
             layout="@layout/item_seal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp" />
-    </LinearLayout>
-
-    <!-- 第二排：1 枚圆章居中 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:orientation="horizontal"
-        android:gravity="center_horizontal">
-
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal" />
         <include
             android:id="@+id/seal5"
-            layout="@layout/item_seal" />
-    </LinearLayout>
+            layout="@layout/item_seal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal" />
+    </GridLayout>
 
     <Space
         android:layout_width="match_parent"
