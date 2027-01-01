@@ -15,7 +15,6 @@ import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.AdapterView
 import android.app.AlertDialog
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDateTime
@@ -201,11 +200,11 @@ class XiaoqimenActivity : AppCompatActivity() {
             fillDay(m, cbLeap.isChecked)
         }
         spYear.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v ?: View(this), pos, id) }
             override fun onNothingSelected(p: AdapterView<*>) {}
         }
         spMonth.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v, pos, id) }
+            override fun onItemSelected(p: AdapterView<*>, v: View?, pos: Int, id: Long) { onYearMonth(p, v ?: View(this), pos, id) }
             override fun onNothingSelected(p: AdapterView<*>) {}
         }
         cbLeap.setOnCheckedChangeListener { _, checked -> fillDay(spMonth.selectedItemPosition + 1, checked) }
