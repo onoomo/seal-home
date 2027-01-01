@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.wink.sealhome.engine.Jinkoujue
 import com.wink.sealhome.util.LunarCalendar
 import java.time.LocalDateTime
 
@@ -59,7 +60,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         c.background = GradientDrawable().apply {
             setColor(Color.WHITE)
             setStroke(dp(1), CARD_LINE)
-            cornerRadius = dp(11f).toFloat()
+            cornerRadius = dp(11).toFloat()
         }
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         lp.bottomMargin = dp(11)
@@ -147,7 +148,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
             val dcn = when (lun.day) { 10->"初十";20->"二十";30->"三十" else ->
                 arrayOf("","初","十","廿","三")[(if (lun.day > 20) (if (lun.day == 30) 2 else lun.day / 10) else lun.day / 10)] +
                 (if (lun.day % 10 == 0) "" else cnNum[lun.day % 10]) }
-            addView(tv("公历${leap}$ycn年${mcn[(lun.month - 1 + 12) % 12]}月$dcn", INK, 14))
+            addView(tv("${leap}${ycn}年${mcn[(lun.month - 1 + 12) % 12]}月${dcn}", INK, 14))
             val t = tv(lun.hourZhi + "时", WX_RED, 14)
             t.setPadding(dp(8), 0, 0, 0)
             addView(t)
@@ -243,7 +244,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         if (yong) {
             val pill = tv("用", Color.WHITE, 10)
             pill.background = GradientDrawable().apply {
-                setColor(WX_RED); cornerRadius = dp(4f).toFloat()
+                setColor(WX_RED); cornerRadius = dp(4).toFloat()
             }
             pill.setPadding(dp(5), dp(2), dp(5), dp(2))
             pill.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -395,7 +396,7 @@ class JinkoujueResultActivity : AppCompatActivity() {
         grid.orientation = LinearLayout.VERTICAL
         grid.background = GradientDrawable().apply {
             setColor(GRID_BG); setStroke(dp(1), GRID_LINE)
-            cornerRadius = dp(7f).toFloat()
+            cornerRadius = dp(7).toFloat()
         }
         fun pick() = { i: Int ->
             selected = i
