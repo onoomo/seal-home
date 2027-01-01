@@ -132,15 +132,12 @@ class XiaoqimenResultActivity : AppCompatActivity() {
 
         val hIdx = ((hour + 1) / 2) % 12
         val hZhi = LunarCalendar.DIZHI[hIdx]
-        val yearGZ = lun.yearGanZhi
-        val monthGZ = lun.monthGanZhi
-        val dayGZ = lun.dayGanZhi
-        val hourGZ = Jinkoujue.GAN[((Jinkoujue.GAN.indexOf(dayGZ[0].toString()) % 5) * 2 + hIdx) % 10].toString() + hZhi
-        val yearGzIdx = Jinkoujue.GAN.indexOf(yearGZ[0].toString()) * 6 + LunarCalendar.DIZHI.indexOf(yearGZ[1].toString())
-        var dayGzIdx = 0
-        for (k in 0 until 60) {
-            if (k % 10 == Jinkoujue.GAN.indexOf(dayGZ[0].toString()) && k % 12 == LunarCalendar.DIZHI.indexOf(dayGZ[1].toString())) { dayGzIdx = k; break }
-        }
+        // 八字口径四柱+旬空：复用金口诀引擎（立春换年/节气换月/晚子时进日，与原版一致）
+        val jk = if (calType == 1 && intent.hasExtra("lunarYear")) {
+            Jinkoujue.paipan(dt, 1, 1, Triple(intent.getIntExtra("lunarMonth", 1), intent.getIntExtra("lunarDay", 1), intent.getBooleanExtra("lunarLeap", false)))
+        } else Jinkoujue.paipan(dt, 1, 1)
+        val yearGZ = jk.siZhu[0]; val monthGZ = jk.siZhu[1]; val dayGZ = jk.siZhu[2]; val hourGZ = jk.siZhu[3]
+        val yxk = jk.yearXunKong; val dxk = jk.xunkong
 
         val container = findViewById<LinearLayout>(R.id.resultContainer)
         container.removeAllViews()
@@ -169,7 +166,6 @@ class XiaoqimenResultActivity : AppCompatActivity() {
         head.gravity = Gravity.CENTER
         head.textSize = 14f
         head.setPadding(0, dp(4), 0, dp(8))
-        val yxk = xunKong(yearGzIdx); val dxk = xunKong(dayGzIdx)
         val full = "${yearGZ}年(${yxk}) ${monthGZ}月 ${dayGZ}日(${dxk}) ${hourGZ}时"
         val ss = android.text.SpannableString(full)
         val RED = Color.parseColor("#C0483B")
