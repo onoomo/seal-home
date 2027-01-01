@@ -10,8 +10,8 @@ android {
         applicationId = "com.wink.sealhome"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     signingConfigs {
@@ -33,9 +33,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 }
 
 dependencies {
     implementation(libs.appcompat)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

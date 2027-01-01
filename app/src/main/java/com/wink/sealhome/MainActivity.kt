@@ -34,7 +34,11 @@ class MainActivity : AppCompatActivity() {
             holder.findViewById<TextView>(R.id.tvTerm).text = s.term
             holder.findViewById<TextView>(R.id.tvName).text = s.name
             holder.setOnClickListener {
-                Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
+                when (s.name) {
+                    "戚都翁" -> startActivity(android.content.Intent(this, QiduwengActivity::class.java))
+                    "金口诀" -> startActivity(android.content.Intent(this, JinkoujueActivity::class.java))
+                    else -> Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
+                }
             }
         }
         findViewById<View>(R.id.btnSettings).setOnClickListener {
