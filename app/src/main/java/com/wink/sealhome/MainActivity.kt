@@ -15,11 +15,11 @@ class MainActivity : AppCompatActivity() {
     private data class Seal(val term: String, val name: String)
 
     private val seals = listOf(
-        Seal("六壬", "小六壬"),
-        Seal("虚策", "潜虚"),
-        Seal("四象", "五行占"),
-        Seal("体用", "戚都翁"),
-        Seal("将分", "金口诀")
+        Seal("小", "小六壬"),
+        Seal("虚", "潜虚"),
+        Seal("行", "五行占"),
+        Seal("戚", "戚都翁"),
+        Seal("金", "金口诀")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,9 +35,6 @@ class MainActivity : AppCompatActivity() {
             holder.setOnClickListener {
                 Toast.makeText(this, "进「${s.name}」摊位（预览，未接功能）", Toast.LENGTH_SHORT).show()
             }
-        }
-        findViewById<TextView>(R.id.tvHint).setOnClickListener {
-            Toast.makeText(this, "长按首页进入隐藏/排序（预览）", Toast.LENGTH_SHORT).show()
         }
     }
 }
