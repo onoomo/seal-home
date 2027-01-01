@@ -42,7 +42,8 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
             <include
                 android:id="@+id/seal1"
                 layout="@layout/item_seal"
@@ -53,7 +54,8 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
             <include
                 android:id="@+id/seal2"
                 layout="@layout/item_seal"
@@ -64,7 +66,8 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
             <include
                 android:id="@+id/seal3"
                 layout="@layout/item_seal"
@@ -75,7 +78,8 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
             <include
                 android:id="@+id/seal4"
                 layout="@layout/item_seal"
@@ -95,7 +99,8 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
             <include
                 android:id="@+id/seal5"
                 layout="@layout/item_seal"
